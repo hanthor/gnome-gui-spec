@@ -13,11 +13,12 @@ platform-specific *native-ness* skill), `reference/`, `audits/` (with `TEMPLATE.
 | Spec | Desktop / toolkit | Status |
 |------|-------------------|--------|
 | [gnome-gui-spec](https://github.com/hanthor/gnome-gui-spec) | GNOME, GTK4 + libadwaita | published (this repo) |
-| kde-gui-spec | KDE Plasma, Qt + Kirigami | planned, not yet published |
-| niri-shell-gui-spec | Niri-based shells | planned, not yet published |
-| pantheon-gui-spec | elementary OS Pantheon | planned, not yet published |
-| cosmic-gui-spec | COSMIC | planned, not yet published |
-| xfce-gui-spec | Xfce, GTK | planned, not yet published |
+| [kde-gui-spec](https://github.com/hanthor/kde-gui-spec) | KDE Plasma, Qt6 + Kirigami | published |
+| [dux-gui-spec](https://github.com/hanthor/dux-gui-spec) | Dux Shell (formerly DankMaterialShell) on niri, Quickshell QML | published |
+| [pantheon-gui-spec](https://github.com/hanthor/pantheon-gui-spec) | elementary OS Pantheon, GTK4 + Granite | published |
+| [cosmic-gui-spec](https://github.com/hanthor/cosmic-gui-spec) | COSMIC, libcosmic + iced | published |
+| [xfce-gui-spec](https://github.com/hanthor/xfce-gui-spec) | Xfce, GTK3 + libxfce4ui | published |
 
-Each planned entry becomes a link when its repository is published. Until then do not
-assume the repositories exist; if one is missing, use the platform's own docs.
+Each sibling follows the shared layout above and is younger than this repo, so expect
+fewer audits. If a task falls outside what a sibling covers, fall back to the platform's
+own docs.
