@@ -89,8 +89,8 @@ and fails when any doc quotes a different number. Change the tree, then fix the 
 ## The desktop-spec family
 
 This repo is the reference implementation of an agent-first GUI spec per desktop.
-The sibling specs (KDE, Niri shells, Pantheon, COSMIC, Xfce) are planned and not yet
-published: see [FAMILY.md](FAMILY.md).
+The sibling specs (KDE, Dux Shell on niri, Pantheon, COSMIC, Xfce) live in their own
+repositories: see [FAMILY.md](FAMILY.md).
 
 ## Contributing an app audit
 
