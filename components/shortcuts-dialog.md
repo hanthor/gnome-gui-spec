@@ -1,7 +1,7 @@
 # AdwShortcutsDialog (libadwaita 1.8+; replaces GtkShortcutsWindow)
 
-Searchable keyboard-shortcut overview. Not available in 1.5-1.7 (the older
-spec text said 1.6: that was wrong; the type is `ADW_AVAILABLE_IN_1_8`).
+Searchable keyboard-shortcut overview. Requires libadwaita 1.8 (`ADW_AVAILABLE_IN_1_8`);
+not available in 1.5-1.7.
 
 ```blueprint
 using Adw 1;

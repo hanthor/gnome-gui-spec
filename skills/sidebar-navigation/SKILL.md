@@ -60,7 +60,9 @@ description: Sidebar layouts: AdwNavigationSplitView vs OverlaySplitView, sideba
 |---------|------|
 | `AdwNavigationSplitView` | Permanent sidebar, many locations, dynamic lists |
 | `AdwOverlaySplitView` | Toggleable properties panel, slides over content |
-| `AdwFlap` | Foldable sidebar, adaptive collapse |
+| `AdwSidebar` / `AdwViewSwitcherSidebar` (libadwaita 1.9+) | Ready-made adaptive sidebar *content* for either split view: sections, search, drag-and-drop ([components/sidebar.md](../../components/sidebar.md)) |
+
+`AdwFlap` is deprecated (1.4): never use it ([components/deprecated.md](../../components/deprecated.md)).
 
 ## Adaptive: OverlaySplitView → BottomSheet
 

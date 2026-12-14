@@ -163,7 +163,7 @@ gnome = import('gnome')
 python = import('python')
 py = python.find_installation('python3')
 dependency('gtk4', version: '>= 4.12')
-dependency('libadwaita-1', version: '>= 1.4')
+dependency('libadwaita-1', version: '>= 1.5')
 
 APPLICATION_ID = 'org.example.MyApp'
 conf = configuration_data()

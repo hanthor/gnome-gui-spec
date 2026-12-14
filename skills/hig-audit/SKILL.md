@@ -60,11 +60,14 @@ patterns, and the one reference file — not this whole repo).
   (run `scripts/check-icons.sh`).
 - **Shortcuts**: missing standard accelerators (Ctrl+Q quit, Ctrl+comma
   preferences, Ctrl+N/O/S/W/F where applicable); conflicts.
-- **Dialogs**: `GtkDialog`/`GtkMessageDialog` instead of `AdwDialog`/
-  `AdwAlertDialog`; destructive response not styled `destructive`; wrong
+- **Dialogs**: `GtkDialog`/`GtkMessageDialog`/`AdwMessageDialog` instead of `AdwDialog`/
+  `AdwAlertDialog` (full deprecated list: `components/deprecated.md`; `lint-app.sh` flags them); destructive response not styled `destructive`; wrong
   response order (Cancel first, affirmative last).
-- **Color**: hard-coded hex/rgb where a named Adwaita color
-  (`@accent_bg_color`, `@error_color`, …) or CSS class exists.
+- **Color**: hard-coded hex/rgb where a CSS variable (`var(--accent-bg-color)`,
+  `var(--error-color)`, …, see `tokens/colors.md`) or style class exists; deprecated
+  `.dim-label` (use `.dimmed`).
+- **Native-ness / sandbox**: forced themes, tray icons, shelling out to `xdg-open`,
+  broad Flatpak `finish-args` (`skills/native-ness/SKILL.md`, `skills/portals-sandbox/SKILL.md`).
 - **i18n**: user-visible strings not wrapped in `_()` / marked translatable.
 
 ## Step 2 — Report
