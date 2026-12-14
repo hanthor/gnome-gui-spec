@@ -3,6 +3,8 @@
 **Package**: libadwaita-1  
 **Use**: Flat page switching with 3-5 tabs.
 
+> Related (1.7+/1.9+): [`AdwInlineViewSwitcher`](toggle-group.md) (compact in-page switcher), [`AdwViewSwitcherSidebar`](sidebar.md) (sidebar driven by the stack; supports sections via `starts-section`/`section-title`). `AdwViewSwitcherTitle` is deprecated.
+
 ## Blueprint
 ```
 Adw.ViewStack main_stack {

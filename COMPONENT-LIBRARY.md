@@ -22,8 +22,19 @@
 | AdwOverlaySplitView (sidebar) | [components/overlay-split-view.md](components/overlay-split-view.md) |
 | AdwTabView + TabBar + TabOverview + TabButton | [components/tab-view.md](components/tab-view.md) |
 | AdwBottomSheet | [components/bottom-sheet.md](components/bottom-sheet.md) |
-| AdwFlap (deprecated) | [components/flap.md](components/flap.md) |
+| AdwNavigationSplitView | [components/navigation-split-view.md](components/navigation-split-view.md) |
+| AdwSidebar + AdwViewSwitcherSidebar (1.9+) | [components/sidebar.md](components/sidebar.md) |
+| AdwToggleGroup + AdwInlineViewSwitcher (1.7+) | [components/toggle-group.md](components/toggle-group.md) |
 | GtkStack (transitions) | [components/stack.md](components/stack.md) |
+
+## Dialogs
+
+| Widget | File |
+|--------|------|
+| AdwDialog (1.5+) | [components/dialog.md](components/dialog.md) |
+| AdwAlertDialog | [components/alert-dialog.md](components/alert-dialog.md) |
+| AdwShortcutsDialog (1.8+) | [components/shortcuts-dialog.md](components/shortcuts-dialog.md) |
+| AdwPreferencesDialog / AdwAboutDialog | [skills/preferences-dialog](skills/preferences-dialog/SKILL.md), [skills/about-dialog](skills/about-dialog/SKILL.md) |
 
 ## Adaptive Layout
 
@@ -32,6 +43,7 @@
 | AdwBreakpoint + BreakpointBin | [components/breakpoint.md](components/breakpoint.md) |
 | AdwMultiLayoutView + Layout + LayoutSlot | [components/multi-layout-view.md](components/multi-layout-view.md) |
 | AdwClamp | [components/clamp.md](components/clamp.md) |
+| AdwWrapBox (1.7+) | [components/wrap-box.md](components/wrap-box.md) |
 
 ## Preferences & Rows
 
@@ -55,6 +67,7 @@
 | GtkPopover | [components/popover.md](components/popover.md) |
 | GtkSearchEntry | [components/search-entry.md](components/search-entry.md) |
 | GtkShortcutController | [components/shortcut-controller.md](components/shortcut-controller.md) |
+| AdwCssClassBinding (1.10+) | [components/css-class-binding.md](components/css-class-binding.md) |
 
 ## Feedback & Status
 
@@ -62,7 +75,9 @@
 |--------|------|
 | AdwStatusPage | [components/status-page.md](components/status-page.md) |
 | AdwToast + ToastOverlay | [components/toast.md](components/toast.md) |
+| AdwSpinner | [components/spinner.md](components/spinner.md) |
 | AdwSpinnerPaintable | [components/spinner-paintable.md](components/spinner-paintable.md) |
+| AdwAvatar | [components/avatar.md](components/avatar.md) |
 | GtkRevealer | [components/revealer.md](components/revealer.md) |
 
 ## Text & Lists
@@ -74,6 +89,12 @@
 | GtkFlowBox (wrapping grid) | [components/flow-box.md](components/flow-box.md) |
 | GtkListHeader (ListView sections) | [components/list-header.md](components/list-header.md) |
 | Filter/Flatten/Map list models | [components/list-models.md](components/list-models.md) |
+
+## Deprecated
+
+AdwFlap, AdwLeaflet, AdwSqueezer, AdwViewSwitcherTitle, AdwMessageDialog, AdwAboutWindow, AdwPreferencesWindow, GtkDialog, …: [components/deprecated.md](components/deprecated.md) (replacements + versions); [components/flap.md](components/flap.md) kept for reading old code.
+
+Availability by libadwaita version: [reference/versions.md](reference/versions.md).
 
 ## Recipes
 

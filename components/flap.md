@@ -1,6 +1,6 @@
 # AdwFlap (Foldable Sidebar)
 
-> **Deprecated** (libadwaita 1.4+): use `AdwOverlaySplitView` or `AdwNavigationSplitView` instead. Kept for reading existing code.
+> **Deprecated since libadwaita 1.4** — use [`AdwOverlaySplitView`](overlay-split-view.md) (see [deprecated.md](deprecated.md)). Kept for reading existing code only.
 
 ```xml
 <object class="AdwFlap">
