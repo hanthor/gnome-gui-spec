@@ -17,7 +17,7 @@ Adw.ExpanderRow {
 
   /* Children are revealed when expanded */
   Adw.SpinRow { title: _("_Size"); adjustment: font_adj; }
-  Gtk.Label { label: _("Choose a font from your system."); styles ["dim-label", "caption"]; }
+  Gtk.Label { label: _("Choose a font from your system."); styles ["dimmed", "caption"]; }
 }
 ```
 

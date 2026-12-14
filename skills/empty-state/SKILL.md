@@ -75,7 +75,7 @@ Stack loading_stack {
 
       Label {
         label: _("Loading packages…");
-        styles ["dim-label"];
+        styles ["dimmed"];
       }
     };
   }

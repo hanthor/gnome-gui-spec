@@ -75,13 +75,13 @@ GtkBox (vertical)
     ├── Privacy Page: AdwPreferencesPage > AdwPreferencesGroup
     │   ├── GisPageHeader (96px icon, title-1, subtitle, centered)
     │   ├── AdwActionRow + GtkSwitch rows
-    │   └── Footer Label (dim-label, centered)
+    │   └── Footer Label (dimmed, centered)
     └── Summary Page: ...
 ```
 
 **Use when**: Sequential setup flow where user progresses through pages in order.
 **Navigation**: Back/Forward buttons. Forward is `suggested-action`. Skip button optional.
-**Page header**: Large icon (96px, dim-label), `title-1`, centered subtitle — lots of whitespace.
+**Page header**: Large icon (96px, dimmed), `title-1`, centered subtitle — lots of whitespace.
 
 ### 5.7 Carousel Tour / Onboarding (gnome-tour)
 

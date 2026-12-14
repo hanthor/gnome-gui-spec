@@ -182,7 +182,7 @@
 |--------|---------|-------------------|
 | Card tiles | `.card` | `sources/papers/shell/resources/pps-sidebar-thumbnails.blp` |
 | Property rows (read-only key-value) | `styles ["property"]` + `subtitle-selectable` | `sources/gnome-disk-utility/src/resources/ui/gdu-drive-view.blp:41` |
-| Dim secondary text | `.dim-label` + `.caption` | `sources/gnome-baobab/data/ui/baobab-location-row.ui:39` |
+| Dim secondary text | `.dimmed` (was `.dim-label` when audited) + `.caption` | `sources/gnome-baobab/data/ui/baobab-location-row.ui:39` |
 | Numeric aligned text | `.numeric` | `sources/gnome-baobab/data/ui/baobab-size-cell.ui` |
 | Raised toolbar | `top-bar-style: raised` | `sources/gnome-baobab/data/ui/baobab-main-window.ui:54` |
 | Circular icon backgrounds | `styles ["symbolic-circular"]` | `sources/gnome-baobab/data/ui/baobab-location-row.ui:12` |
