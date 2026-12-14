@@ -300,14 +300,29 @@ meta=$(files_re '\.(metainfo|appdata)\.xml(\.in)?$' | head -1)
 section "Hardcoded colors in UI/CSS"
 hits=$(G 'css|blp|ui' -nE '#[0-9a-fA-F]{6}\b|rgba?\(' | grep -v -e '@' -e 'var(--' || true)
 report_hits "$hits" "use CSS variables (var(--accent-bg-color), var(--error-color), …): tokens/colors.md"
+# CSS written as strings in code (Gtk.CssProvider.load_from_string, GString, template literals). Comment lines and var(--) lines are skipped.
+hits=$(G "$CODE_EXT" -nE "([:[:space:]\"'(,]#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?\b|(^|[^A-Za-z_.])rgba?\()" \
+  | grep -vE -e '^[^:]*:[0-9]+:[[:space:]]*(#|//|\*|/\*)' -e 'var\(--' || true)
+report_hits "$hits" "hex/rgb() inside a CSS string in code: use CSS variables (tokens/colors.md). Intentional fixed colours (a QR code's white quiet zone) are fine: say so in the audit" 10
+# @name colours still work but var(--name) is the current spelling (libadwaita 1.0 named colours, kept for compatibility)
+hits=$(G 'css|blp|ui|py|js|ts|rs|c|vala' -nE '(^|[^[:alnum:]_@-])@[a-z]+(_[a-z]+)*_color\b' | grep -v '@define-color' | head -5 || true)
+if [ -n "$hits" ]; then
+  echo "$hits" | sed 's/^/  ! /'
+  echo "      → note: @named_color is the older spelling; prefer var(--accent-color) etc. (tokens/colors.md). Not a finding"
+fi
 
 section "Ellipsis"
-# UI files: any '...' is wrong. Source files: only inside string literals.
+# Only strings that reach the UI count: blueprint/.ui strings, and in code a string passed to _()/N_()/gettext()/tr()
+# or to a label/title/tooltip/... setter or keyword. Comments, docstrings and log/print/raise lines are not UI.
+code_comment='^[^:]*:[0-9]+:[[:space:]]*(#|//|\*|/\*|""")'
+code_log='(log|logger|logging|LOG)[A-Za-z_]*\.(debug|info|warning|warn|error|exception|critical)\(|\bprint\(|println!|eprintln!|\bg_(debug|message|warning|critical|printerr)\(|\b(debug|info|warn|error|trace)!\(|console\.(log|warn|error)|\braise |Exception\('
+code_ui='\b(_|N_|C_|gettext|ngettext|pgettext|tr)!?\(|set_(label|title|subtitle|text|tooltip_text|tooltip_markup|placeholder_text|heading|body|description|markup|detail)\(|\b(label|title|subtitle|tooltip_text|placeholder_text|heading|body|description|text|markup)[[:space:]]*[=:][^=]'
 hits=$(
-  { G 'blp|ui' -n '\.\.\.'
-    G 'py|rs|c|vala|js' -nE '"[^"]*\.\.\.[^"]*"'
+  { G 'blp' -nE '"[^"]*\.\.\.[^"]*"' | grep -vE '^[^:]*:[0-9]+:[[:space:]]*//'
+    G 'ui' -nE '<property name="(label|title|subtitle|tooltip-text|placeholder-text|text|heading|body|description)"[^>]*>[^<]*\.\.\.'
+    G "$CODE_EXT" -nE "[\"'][^\"']*\.\.\.[^\"']*[\"']" | grep -vE -e "$code_comment" -e "$code_log" | grep -E "$code_ui"
   } || true)
-report_hits "$hits" "use the … character, not three dots"
+report_hits "$hits" "use the … character, not three dots. Only items that need more input open with an ellipsis (Save As…); an item that acts at once (Continue, Power Off) has none"
 
 section "Untranslated tooltips in code-built UI"
 hits=$(G "$CODE_EXT" -nE 'set_tooltip_text\s*\(\s*(Some\s*\(\s*)?"' || true)

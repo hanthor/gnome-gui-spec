@@ -50,6 +50,16 @@ has mono-incl-tests 'bluefin-symbolic'
 fails mono-exclude "$LINT" --exclude flatpak "$FX/monorepo"
 has mono-exclude 'skipped: flatpak/ \(--exclude\)'; has mono-exclude 'floor: 1.10 .*none declared'
 
+# --- S3: ellipsis only in strings that reach the UI ---
+fails ellipsis-bad "$LINT" "$FX/ellipsis-bad"
+has ellipsis-bad 'window.blp:4'; has ellipsis-bad 'app.py:2'; has ellipsis-bad 'app.py:3'; has ellipsis-bad 'app.py:4'
+clean ellipsis-good "$LINT" "$FX/ellipsis-good"
+
+# --- S5: hex/rgb in CSS strings in code; @named colours noted ---
+fails colors-bad "$LINT" "$FX/colors-bad"
+has colors-bad 'app.py:3.*#ffffff'; has colors-bad 'app.js:1.*#3584e4'; has colors-bad '@named_color is the older spelling'
+clean colors-good "$LINT" "$FX/colors-good"; hasnt colors-good 'older spelling'
+
 # --- S2: icons ---
 clean icons-good "$ICONS" "$FX/icons-good"; has icons-good 'OK: all 2 symbolic'
 fails icons-bad "$ICONS" "$FX/icons-bad"
