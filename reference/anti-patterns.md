@@ -42,4 +42,4 @@
 
 ---
 
-*Version 1.1.0 — Added Delete/Remove/Undo action library + wizard/carousel patterns from gnome-initial-setup & gnome-tour audits.* — Compiled from GNOME HIG v47 + source audits of 9 GNOME Core apps. Design tokens extracted from real widget configurations.*
+*Version 1.1.0 — Added Delete/Remove/Undo action library + wizard/carousel patterns from gnome-initial-setup & gnome-tour audits.* — Compiled from the GNOME HIG (2024-era snapshot) + source audits of 9 GNOME Core apps. Design tokens extracted from real widget configurations.*

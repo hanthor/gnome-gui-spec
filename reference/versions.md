@@ -12,7 +12,8 @@
 | GNOME | **51 "A Coruña"** (2026-09-16) | previous: 50 "Tokyo" (2026-03-18) |
 | libadwaita | **1.10.0** (ships with GNOME 51, needs GTK 4.23.1) | 1.9 = GNOME 50; `main` is 1.11.alpha |
 | GTK | **4.23** (GNOME 51), 4.22 (GNOME 50) | GTK 4.22 added native SVG (`GtkSvg`) for icons |
-| Flathub runtime | `org.gnome.Platform//51` and `//50` both published | use the newest unless you need a dependency pinned |
+| Flathub runtime | `org.gnome.Platform//51` and `//50` both published | use the newest unless you need a dependency pinned. Runtime 51 is built on freedesktop SDK **26.08**; 49/50 on **25.08** (read from the runtimes' metadata): match SDK extensions such as `rust-stable//26.08` |
+| CI container | `ghcr.io/flathub-infra/flatpak-github-actions:gnome-51` exists | tags `gnome-44`..`gnome-51` listed in GHCR |
 | blueprint-compiler | 0.22.2 | see [blueprint.md](blueprint.md) |
 | HIG | unversioned | "HIG v47" in older docs = the 2024 snapshot; 7 pages re-mirrored 2026-12-14 |
 
@@ -69,6 +70,11 @@ GTK 4.23: `gtk_event_controller_key_forward()` is deprecated.
 - 1.9: reduced-motion media query honoured by the stylesheet and most widgets (crossfades instead of slides); `GTK_DEBUG=builder` prints deprecations for all standard widgets.
 - 1.10: Android build + settings backend; `AdwOverlaySplitView` overlay sidebar gets a unique style class.
 - Adwaita Sans (Inter-based) / Adwaita Mono replaced Cantarell/Source Code Pro as system fonts (HIG typography page, 2025).
+
+## Known upstream staleness
+
+- The HIG *Windows* page (developer.gnome.org/hig) still lists `AdwAboutWindow` and `AdwPreferencesWindow` under API Reference although both are deprecated since libadwaita 1.6 (hig-www has no commit touching it since 2024-09). Follow this file, not that list.
+- The HIG itself carries no version number. Its last content changes before this refresh: keyboard shortcuts page for the shortcuts dialog (2025-08), Adwaita Sans replacing Cantarell (2025-02/03), `AdwViewSwitcherTitle` removal (2024-09), header-bar `AdwButtonContent` (2026-06), typo fix in keyboard (2026-06).
 
 ## Sources
 

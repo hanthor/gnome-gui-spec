@@ -13,25 +13,25 @@ CATALOG="$SPEC_DIR/reference/icons.md"
 [ -f "$CATALOG" ] || { echo "error: icon catalog not found at $CATALOG" >&2; exit 2; }
 
 # Icon names in the catalog: markdown lines like "- `go-next-symbolic`"
+# shellcheck disable=SC2016  # backticks are literal markdown
 known=$(grep -oE '`[a-z0-9][a-z0-9.-]*-symbolic`' "$CATALOG" | tr -d '`' | sort -u)
 
 # Icon references in the target: .blp/.ui/.xml/source files
-used=$(grep -rhoE "[a-z0-9][a-z0-9.-]*-symbolic" "$TARGET" \
+used=$(grep -rhoE "[A-Za-z0-9][A-Za-z0-9.-]*-symbolic" "$TARGET" \
   --include='*.blp' --include='*.ui' --include='*.xml' \
   --include='*.py' --include='*.rs' --include='*.c' --include='*.h' \
   --include='*.vala' --include='*.js' --include='*.ts' \
   --exclude-dir=build --exclude-dir=_build --exclude-dir=.git --exclude-dir=target \
-  2>/dev/null | sort -u || true)
+  2>/dev/null | grep -vE '[A-Z]' | sort -u || true)  # names with capitals are app-ids/identifiers, not icons
 
 [ -n "$used" ] || { echo "no symbolic icon references found under $TARGET"; exit 0; }
 
 missing=$(comm -23 <(echo "$used") <(echo "$known"))
 
-# App's own installed icons (data/icons/**) are fine even if not in Adwaita
-if [ -d "$TARGET/data/icons" ]; then
-  own=$(find "$TARGET/data/icons" -name '*-symbolic.svg' -exec basename {} .svg \; | sort -u)
-  [ -n "$own" ] && missing=$(comm -23 <(echo "$missing") <(echo "$own"))
-fi
+# App's own shipped symbolic icons (anywhere in the tree) are fine even if not in Adwaita
+own=$(find "$TARGET" \( -name '*-symbolic.svg' -o -name '*-symbolic.svg.in' -o -name '*-symbolic.symbolic.png' \) -not -path '*/.git/*' 2>/dev/null \
+  | sed 's|.*/||; s/\.svg\.in$//; s/\.svg$//; s/\.symbolic\.png$//' | sort -u)
+[ -n "$own" ] && missing=$(comm -23 <(echo "$missing") <(echo "$own"))
 
 total=$(echo "$used" | wc -l)
 if [ -z "$missing" ]; then
@@ -49,5 +49,5 @@ while IFS= read -r icon; do
   [ -n "$suggestions" ] && echo "$suggestions" | sed 's/^/      maybe: /'
 done <<< "$missing"
 echo
-echo "$(echo "$missing" | grep -c .) unknown of $total used. If an icon ships with the app, put it in data/icons/."
+echo "$(echo "$missing" | grep -c .) unknown of $total used. If an icon ships with the app, add the *-symbolic.svg to the tree."
 exit 1

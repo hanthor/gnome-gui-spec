@@ -1,7 +1,7 @@
 # App Architecture
 
 > Window structure, navigation pattern choice, adaptive strategy, project layout.
-> Extracted from GNOME HIG v47 + 34 app audits.
+> Extracted from the GNOME HIG (2024-era snapshot; see [versions.md](versions.md)) + 34 app audits.
 
 ### 4.1 Window Structure
 

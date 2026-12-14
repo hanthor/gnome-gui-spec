@@ -1,0 +1,20 @@
+using Gtk 4.0;
+using Adw 1;
+
+// Deliberately wrong: every line below should be flagged by scripts/lint-app.sh
+Adw.Flap {
+  reveal-flap: true;
+}
+
+Adw.MessageDialog {
+  heading: "Delete...";
+}
+
+Gtk.Label {
+  label: "Secondary";
+  styles ["dim-label"]
+}
+
+Gtk.Image {
+  icon-name: "info-symbolic";
+}

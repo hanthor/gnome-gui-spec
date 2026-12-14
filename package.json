@@ -1,14 +1,16 @@
 {
   "name": "gnome-gui-spec",
-  "version": "2.0.0",
-  "description": "Build, audit, and improve GNOME GTK4/libadwaita apps with AI agents: design tokens, component library, 21 pattern skills, HIG mirror, 34 app audits, and lint scripts",
+  "version": "2.1.0",
+  "description": "Build, audit, and improve GNOME GTK4/libadwaita apps (GNOME 51 / libadwaita 1.10) with AI agents: design tokens, component library, 24 pattern skills, HIG mirror, 34 app audits, and lint scripts",
   "keywords": [
     "pi-package",
     "gnome",
     "gtk",
     "libadwaita",
     "gui",
-    "design-system"
+    "design-system",
+    "flatpak",
+    "blueprint"
   ],
   "author": "hanthor",
   "license": "Apache-2.0",

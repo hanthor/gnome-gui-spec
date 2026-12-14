@@ -2,6 +2,7 @@
 
 > Maps user/agent goals to the correct GNOME pattern, the widget, and a **directly readable** code example.  
 > All file paths are relative to repo root — use `read` tool directly.  
+> Line references are as of each audit's revision (see the banner on each audit for re-verification).
 > **34 apps audited** (28 core + 6 dev tools: Boxes, Builder, D-Spy, Dconf Editor, Manuals, Sysprof).
 
 ---

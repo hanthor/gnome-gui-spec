@@ -7,7 +7,7 @@
 ## What you're installing
 
 A skill library for building, auditing, and improving GNOME GTK4/libadwaita
-apps: 22 pattern skills, a 36-widget component reference, design tokens, the
+apps (GNOME 51 / libadwaita 1.10): 24 pattern skills, a 47-file component reference, design tokens, the
 full GNOME HIG as markdown, 34 real-app audits, and lint scripts. It is
 designed for progressive disclosure — after onboarding you will read **one
 router file per task**, never the whole corpus.
@@ -41,6 +41,7 @@ its routing table."*
 cd <install-location>
 head -5 SKILL.md                      # should show 'name: gnome-gui' frontmatter
 bash scripts/check-icons.sh . >/dev/null; echo "scripts ok"
+bash scripts/counts.sh --check        # docs agree with the tree
 ```
 
 ## Step 3 — Learn the contract (read SKILL.md now, nothing else)
@@ -53,7 +54,8 @@ table plus a short list of non-negotiable GNOME defaults to memorize. Rules:
 2. **Never read the whole repo** into context. Sub-agents get one file each.
 3. **Validate with scripts**: `scripts/lint-app.sh <app-dir>` after building
    or changing UI; it checks icons, schemas, deprecated widgets, colors,
-   ellipsis, untranslated tooltips.
+   ellipsis, untranslated tooltips, and GNOME native-ness smells (tray icons,
+   forced themes, broad Flatpak permissions).
 4. Three workflows exist end-to-end:
    - Build: `QUICKSTART.md` (scaffold → Flatpak, lanes per language)
    - Audit: `skills/hig-audit/SKILL.md` (12 categories → severity report)

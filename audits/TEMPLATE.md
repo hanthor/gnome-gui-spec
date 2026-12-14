@@ -1,7 +1,7 @@
 # Audit: <App Name>
 
 > **App ID**: org.gnome.Example · **Language**: C/Rust/Vala/Python/GJS · **Source**: <repo url>
-> **Audited**: YYYY-MM-DD · **UI files**: N `.ui` / N `.blp`
+> **Audited**: YYYY-MM-DD · **Commit**: `<git hash of the audited checkout>` · **UI files**: N `.ui` / N `.blp`
 
 This is a *pattern-harvest* audit: document what the app does and which HIG
 patterns it demonstrates, so the spec and INTENT-MAP can cite it. (For
@@ -45,6 +45,11 @@ For each notable pattern (3–8 per app):
 
 Anything not already in GNOME-AGENT-GUIDE.md / COMPONENT-LIBRARY.md — new
 widgets, unusual values, deviations from the HIG (note whether deliberate).
+
+## Verification (required)
+
+Run `scripts/verify-citations.py audits/<app>.md <clone>` and fix or flag every drifted/stale
+citation. Record the commit hash above: line numbers rot within one cycle.
 
 ## Integration checklist (after writing this audit)
 

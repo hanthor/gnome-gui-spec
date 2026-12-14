@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Frontmatter, internal links, path references
+        run: python3 scripts/validate.py
+
+      - name: Counts in docs match the tree (no drift)
+        run: scripts/counts.sh --check
+
+      - name: shellcheck
+        run: |
+          sudo apt-get install -y --no-install-recommends shellcheck
+          shellcheck -S warning scripts/*.sh
+
+      - name: lint-app.sh catches the bad fixture and passes the good one
+        run: |
+          # fixtures must stay in the repo: they are the script's regression test
+          ! scripts/lint-app.sh tests/fixtures/bad >/tmp/bad.out
+          grep -q 'AdwFlap is deprecated' /tmp/bad.out
+          grep -q 'AdwMessageDialog is deprecated' /tmp/bad.out
+          grep -q 'dim-label' /tmp/bad.out
+          scripts/lint-app.sh tests/fixtures/good
+
+      - name: package.json is valid
+        run: python3 -c "import json; json.load(open('package.json'))"
