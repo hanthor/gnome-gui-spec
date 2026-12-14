@@ -7,7 +7,7 @@
 ## What you're installing
 
 A skill library for building, auditing, and improving GNOME GTK4/libadwaita
-apps (GNOME 51 / libadwaita 1.10): 24 pattern skills, a 47-file component reference, design tokens, the
+apps (GNOME 51 / libadwaita 1.10): 25 pattern skills, a 47-file component reference, design tokens, the
 full GNOME HIG as markdown, 34 real-app audits, and lint scripts. It is
 designed for progressive disclosure — after onboarding you will read **one
 router file per task**, never the whole corpus.

@@ -1,0 +1,6 @@
+{
+  "id": "org.example.DimRt",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "48",
+  "finish-args": ["--share=ipc", "--socket=wayland", "--socket=fallback-x11", "--device=dri"]
+}

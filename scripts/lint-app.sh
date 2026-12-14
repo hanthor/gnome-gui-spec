@@ -83,7 +83,7 @@ AdwViewSwitcherTitle@adw_view_switcher_title_@AdwViewSwitcher + AdwViewSwitcherB
 AdwMessageDialog@adw_message_dialog_@AdwAlertDialog
 AdwAboutWindow@adw_about_window_@AdwAboutDialog
 AdwPreferencesWindow@adw_preferences_window_@AdwPreferencesDialog
-AdwEnumListModel@adw_enum_list_model_@GtkEnumList (GTK 4.23)
+AdwEnumListModel@adw_enum_list_model_@GtkEnumList (GTK 4.24)
 GtkMessageDialog@gtk_message_dialog_@AdwAlertDialog
 GtkAboutDialog@gtk_about_dialog_@AdwAboutDialog
 GtkFileChooserDialog@gtk_file_chooser_dialog_@GtkFileDialog
@@ -110,11 +110,57 @@ while IFS='@' read -r name snake repl; do
 done <<< "$deprecated_table"
 if [ "$dep_found" = 0 ]; then echo "  ok"; fi
 
+# Lowest libadwaita 1.x minor the app targets, or empty if undetectable. Sources, first hit wins:
+# meson.build  dependency('libadwaita-1', version: '>= 1.N')   (the app's stated floor)
+# Cargo.toml   libadwaita ... features = ["v1_N"]
+# Flatpak      runtime-version "N" -> libadwaita (GNOME 44=1.3 45=1.4 46=1.5 47=1.6 48=1.7 49=1.8 50=1.9 51=1.10)
+detect_adw_minor() {
+  local v f
+  v=$(grep -rhoE "libadwaita-1['\"]?[^)]*version: *['\"][><=! ]*1\.[0-9]+" --include=meson.build "${src_exc[@]}" . 2>/dev/null | grep -oE '1\.[0-9]+$' | cut -d. -f2 | sort -n | head -1)
+  [ -z "$v" ] && v=$(grep -rhoE 'v1_[0-9]+' --include=Cargo.toml "${src_exc[@]}" . 2>/dev/null | cut -d_ -f2 | sort -n | tail -1)
+  if [ -z "$v" ]; then
+    f=$(grep -rlE '"finish-args"|^finish-args:' --include='*.json' --include='*.yml' --include='*.yaml' "${src_exc[@]}" . 2>/dev/null | head -1)
+    if [ -n "$f" ]; then
+      v=$(grep -hoE "[\"']?runtime-version[\"']?: *[\"']?[0-9]+" "$f" | grep -oE '[0-9]+' | head -1)
+      [ -n "$v" ] && { [ "$v" -ge 44 ] 2>/dev/null && v=$((v - 41)) || v=; }   # GNOME 44..51 -> 3..10 (49=8, 50=9, 51=10)
+    fi
+  fi
+  echo "$v"
+}
+
 section "Deprecated style classes and autoloaded CSS"
-hits=$(grep -rnE '\.(dim-label|large-title|app-notification)\b|"(dim-label|large-title|app-notification)"|styles \[[^]]*"(dim-label|large-title)"' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -15 || true)
-report_hits "$hits" ".dim-label → .dimmed (1.7+), .large-title → .title-1, .app-notification → AdwToast (tokens/style-classes.md)" 15
+hits=$(grep -rnE '\.(large-title|app-notification)\b|"(large-title|app-notification)"|styles \[[^]]*"large-title"' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -15 || true)
+report_hits "$hits" ".large-title → .title-1, .app-notification → AdwToast (tokens/style-classes.md)" 15
+# .dim-label is only wrong where .dimmed exists (libadwaita 1.7+); older targets must keep it
+dim_hits=$(grep -rnE '\.dim-label\b|"dim-label"|styles \[[^]]*"dim-label"' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -15 || true)
+if [ -n "$dim_hits" ]; then
+  adw_minor=$(detect_adw_minor)
+  if [ -n "$adw_minor" ] && [ "$adw_minor" -ge 7 ]; then
+    report_hits "$dim_hits" ".dim-label → .dimmed (app targets libadwaita 1.$adw_minor; .dimmed since 1.7, tokens/style-classes.md)" 15
+  else
+    fail_saved=$fail
+    echo "$dim_hits" | sed 's/^/  ! /'
+    if [ -n "$adw_minor" ]; then floor="1.$adw_minor (< 1.7)"; else floor="not detectable (no meson.build version, Cargo feature or Flatpak runtime-version)"; fi
+    echo "      → warning: .dim-label is deprecated since libadwaita 1.7 (use .dimmed); not a finding because the app's libadwaita floor is $floor"
+    fail=$fail_saved
+  fi
+else
+  echo "  ok"
+fi
 hits=$(find . \( -name 'style-dark.css' -o -name 'style-hc.css' -o -name 'style-hc-dark.css' \) -not -path '*/build/*' -not -path '*/_build/*' -not -path './.git/*' 2>/dev/null || true)
 report_hits "$hits" "autoloaded style-dark/hc CSS is deprecated in libadwaita 1.9: use one style.css with prefers-color-scheme / prefers-contrast media queries"
+
+section "Window minimum size"
+# Core apps (Files, Console, Loupe, Clocks, ...) request 360 wide; HIG adaptive.md: scale down to 360x294.
+# Note only (a desktop-only app may have a reason): checks the first width-request within 12 lines of a window declaration.
+wide=$(find . \( -name '*.blp' -o -name '*.ui' \) -not -path '*/build/*' -not -path '*/_build/*' -not -path './.git/*' -print0 2>/dev/null \
+  | xargs -0 awk 'FNR==1{n=-1} /Adw\.ApplicationWindow|AdwApplicationWindow/{n=FNR} n>0 && FNR>=n && FNR<=n+12 && /width-request/ && !/height-request/ {v=$0; gsub(/[^0-9]/,"",v); if (v+0>360) print FILENAME ":" FNR ": width-request " v; n=-1}' 2>/dev/null || true)
+if [ -n "$wide" ]; then
+  echo "$wide" | sed 's/^/  ! /'
+  echo "      → note: main window requests more than 360 px width; core GNOME apps stay at 360 and adapt with an AdwBreakpoint (reference/core-app-conventions.md)"
+else
+  echo "  ok"
+fi
 
 section "Native-ness (GNOME conventions)"
 hits=$(grep -rnE 'gtk-application-prefer-dark-theme|(setenv|putenv|environ|set_var).*GTK_THEME' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | grep -v '^\./README' | head -5 || true)

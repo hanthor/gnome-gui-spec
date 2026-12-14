@@ -24,7 +24,21 @@ work unsandboxed, so one code path serves both.
 | Run in background / autostart | libportal `request_background()` | Background |
 | Screenshot, screencast, camera, location, global shortcuts, wallpaper, email, trash, USB | libportal (`Xdp.Portal`) or direct D-Bus | Screenshot, ScreenCast, Camera, Location, GlobalShortcuts, Wallpaper, Email, Trash, Usb |
 
-The portal list is from `xdg-desktop-portal/data/org.freedesktop.portal.*.xml` (checked 2026-12-14; also Account, Clipboard, Documents, DynamicLauncher, FileTransfer, GameMode, InputCapture, RemoteDesktop, Realtime, ProxyResolver). The GTK/GLib-to-portal mappings above are documented behavior of those classes; confirm in the GTK docs if a call does not reach the portal.
+The portal list is from `xdg-desktop-portal/data/org.freedesktop.portal.*.xml` (checked 2026-12-14; also Account, Clipboard, Documents, DynamicLauncher, FileTransfer, GameMode, InputCapture, RemoteDesktop, Realtime, ProxyResolver).
+
+The GTK/GLib/libadwaita-to-portal mappings were checked in source (GTK bc1e3d6, GLib 0850e3e, libadwaita 50e4639, libsecret main, libportal main, 2026-12-14); all hold:
+
+| Call | Evidence |
+|------|----------|
+| `Gtk.FileDialog` -> FileChooser | wraps `GtkFileChooserNative` (`gtk/gtkfiledialog.c:876-917`), whose docs name the portal (`gtkfilechoosernative.c:178`) |
+| `Gtk.UriLauncher` / `FileLauncher` -> OpenURI | `gtkurilauncher.c:351`, `gtkfilelauncher.c:596-606` (only when `gdk_display_should_use_portal`) |
+| `Gio.Notification` -> Notification | GLib backend `portal`, active when `glib_should_use_portal()` (`gio/gportalnotificationbackend.c:46-52`) |
+| `Adw.StyleManager` -> Settings | `src/adw-settings-impl-portal.c:159-179` reads `org.freedesktop.appearance` `color-scheme`, `contrast`, `accent-color` |
+| `Gtk.PrintOperation` -> Print | `gtk/print/gtkprintoperation-portal.c:50` |
+| `Gio.NetworkMonitor` / `PowerProfileMonitor` / `MemoryMonitor` | `gio/gnetworkmonitorportal.c`, `gpowerprofilemonitorportal.c`, `gmemorymonitorportal.c`; also `g_file_trash` via `gtrashportal.c` |
+| `Gtk.Application.inhibit()` -> Inhibit | `gtk/gtkapplication-dbus.c:362` (portal only when `gdk_display_should_use_portal`; otherwise the session manager) |
+| libsecret -> Secret | `secret-backend.c:156`: inside Flatpak/Snap it uses the file backend, which talks to the Secret portal |
+| libportal `request_background()` -> Background | `libportal/background.c` (libportal main) |
 
 Do not use: `Gtk.FileChooserDialog`/`FileChooserNative` (deprecated), `subprocess` with `xdg-open`, `notify-send`,
 tray icons, reading `~/.config/gtk-4.0/` or `gsettings get org.gnome.desktop.interface` directly.

@@ -1,7 +1,7 @@
 # GNOME GUI Specification & Agent Authoring Guide
 
 > **Compiled from**: the GNOME HIG (unversioned; mirror refreshed 2026-12-14) + source audits of 34 GNOME apps (28 Core + 6 Dev Tools)
-> **Platform baseline**: GNOME 51 / libadwaita 1.10 / GTK 4.23 — see [reference/versions.md](reference/versions.md)
+> **Platform baseline**: GNOME 51 / libadwaita 1.10 / GTK 4.24 — see [reference/versions.md](reference/versions.md)
 > **Version**: 2.1.0 — split into per-topic files; this is the map. Read only
 > the file your task needs (task-based routing lives in [SKILL.md](SKILL.md)).
 

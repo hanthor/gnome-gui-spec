@@ -35,6 +35,15 @@ jobs:
           grep -q 'AdwMessageDialog is deprecated' /tmp/bad.out
           grep -q 'dim-label' /tmp/bad.out
           scripts/lint-app.sh tests/fixtures/good
+          scripts/lint-app.sh tests/fixtures/winsize-wide >/tmp/win.out
+          grep -q 'width-request 640' /tmp/win.out
+          # .dim-label: warning unless the app targets libadwaita >= 1.7 (meson.build floor or Flatpak runtime-version)
+          scripts/lint-app.sh tests/fixtures/dimlabel-old >/tmp/dim-old.out
+          grep -q 'warning: .dim-label' /tmp/dim-old.out
+          ! scripts/lint-app.sh tests/fixtures/dimlabel-new >/tmp/dim-new.out
+          grep -q 'app targets libadwaita 1.7' /tmp/dim-new.out
+          ! scripts/lint-app.sh tests/fixtures/dimlabel-runtime >/tmp/dim-rt.out
+          grep -q 'app targets libadwaita 1.7' /tmp/dim-rt.out
 
       - name: package.json is valid
         run: python3 -c "import json; json.load(open('package.json'))"

@@ -10,16 +10,18 @@
 | Layer | Stable | Notes |
 |-------|--------|-------|
 | GNOME | **51 "A Coruña"** (2026-09-16) | previous: 50 "Tokyo" (2026-03-18) |
-| libadwaita | **1.10.0** (ships with GNOME 51, needs GTK 4.23.1) | 1.9 = GNOME 50; `main` is 1.11.alpha |
-| GTK | **4.23** (GNOME 51), 4.22 (GNOME 50) | GTK 4.22 added native SVG (`GtkSvg`) for icons |
+| libadwaita | **1.10.0** (GNOME 51; its meson.build requires GTK >= 4.23.1) | 1.9.4 = GNOME 50; `main` is 1.11 development (requires GTK >= 4.25.0) |
+| GTK | **4.24** (GNOME 51: gtk-4.24.2 in gnome-build-meta `gnome-51`), 4.22 (GNOME 50: gtk-4.22.5) | 4.23.x was the development series leading to 4.24. GTK 4.22 added native SVG (`GtkSvg`, `gtk/svg/gtksvg.c:256`) for icons |
 | Flathub runtime | `org.gnome.Platform//51` and `//50` both published | use the newest unless you need a dependency pinned. Runtime 51 is built on freedesktop SDK **26.08**; 49/50 on **25.08** (read from the runtimes' metadata): match SDK extensions such as `rust-stable//26.08` |
 | CI container | `ghcr.io/flathub-infra/flatpak-github-actions:gnome-51` exists | tags `gnome-44`..`gnome-51` listed in GHCR |
 | blueprint-compiler | 0.22.2 | see [blueprint.md](blueprint.md) |
 | HIG | unversioned | "HIG v47" in older docs = the 2024 snapshot; 7 pages re-mirrored 2026-12-14 |
 
 What to target: **libadwaita 1.8 is the practical floor for new apps that want
-`AdwShortcutsDialog`; 1.5 is the floor for the `AdwDialog` family.** Distros lag
-(e.g. an LTS may ship libadwaita 1.5); Flatpak sidesteps this.
+`AdwShortcutsDialog`; 1.5 is the floor for the `AdwDialog` family.** Distros lag; Flatpak
+sidesteps this. Ubuntu (Launchpad `libadwaita-1`, checked 2026-12-14): 24.04 LTS noble = 1.5.0,
+**26.04 LTS resolute = 1.9.0 (release), 1.9.1 (updates)** with GTK 4.22.x, so 1.10-only API
+(`AdwCssClassBinding`) is unavailable there without Flatpak.
 
 ## Widgets by the version that introduced them
 
@@ -50,7 +52,7 @@ Verified from `ADW_AVAILABLE_IN_1_x` on each type in `src/adw-*.h`.
 | `AdwPreferencesWindow` | 1.6 | `AdwPreferencesDialog` |
 | `AdwEnumListModel` / `AdwEnumListItem` | 1.10 | `GtkEnumList` (GTK 4.23) |
 | `style-dark.css`, `style-hc.css`, `style-hc-dark.css` autoload | 1.9 | `style.css` with `@media (prefers-color-scheme: dark)` / `prefers-contrast` |
-| `.dim-label` | 1.7 | `.dimmed` (or `--dim-opacity`) |
+| `.dim-label` | 1.7 | `.dimmed` (or `--dim-opacity`); keep `.dim-label` if you support libadwaita < 1.7 |
 | `.opaque` button | 1.6 | `.suggested-action` with overridden `--accent-*` variables |
 | `.large-title` | 1.2 | `.title-1` |
 | `.content` (list) | - | `.boxed-list` |
@@ -58,8 +60,17 @@ Verified from `ADW_AVAILABLE_IN_1_x` on each type in `src/adw-*.h`.
 | `.app-notification` | - | `AdwToast` |
 | `.flat` on header bar | 1.4 | `AdwToolbarView` |
 
-GTK-side deprecations that matter for GNOME apps (GTK 4.10-4.18, from GTK docs, not re-verified here): `GtkDialog`, `GtkMessageDialog`, `GtkAboutDialog`, `GtkFileChooserDialog`/`GtkFileChooserNative` (use `GtkFileDialog`), `GtkColorChooserDialog` (use `GtkColorDialog`), `GtkFontChooserDialog` (use `GtkFontDialog`), `GtkShortcutsWindow` (use `AdwShortcutsDialog`), `GtkAssistant`.
-GTK 4.23: `gtk_event_controller_key_forward()` is deprecated.
+GTK-side deprecations that matter for GNOME apps, read from the `GDK_DEPRECATED_IN_4_x` macros in
+GTK main (@ bc1e3d6, `gtk/deprecated/*.h`):
+
+| Deprecated in | Types |
+|---------------|-------|
+| **4.10** | `GtkDialog`, `GtkMessageDialog`, `GtkFileChooserDialog`, `GtkFileChooserNative` / `GtkFileChooser` (use `GtkFileDialog`), `GtkColorChooserDialog` / `GtkColorChooser` (use `GtkColorDialog`), `GtkFontChooserDialog` / `GtkFontChooser` (use `GtkFontDialog`), `GtkAssistant` |
+| **4.18** | `GtkShortcutsWindow` (use `AdwShortcutsDialog`) |
+| **4.24** | `gtk_event_controller_key_forward()` (use `gtk_editable_set_input_interceptor()`) |
+
+`GtkAboutDialog` carries no `GDK_DEPRECATED_IN` macro in `gtk/gtkaboutdialog.h`: it is not formally
+deprecated in GTK, but libadwaita replaces it (`AdwAboutDialog`); treat it as legacy.
 
 ## Behavioural changes worth knowing
 

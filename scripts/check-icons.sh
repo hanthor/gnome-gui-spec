@@ -14,7 +14,9 @@ CATALOG="$SPEC_DIR/reference/icons.md"
 
 # Icon names in the catalog: markdown lines like "- `go-next-symbolic`"
 # shellcheck disable=SC2016  # backticks are literal markdown
-known=$(grep -oE '`[a-z0-9][a-z0-9.-]*-symbolic`' "$CATALOG" | tr -d '`' | sort -u)
+known=$({ grep -oE '`[a-z0-9][a-z0-9.-]*-symbolic`' "$CATALOG" | tr -d '`'
+  # built into GTK itself (gtk/gtk/icons/), valid in any GTK4 app although absent from adwaita-icon-theme
+  echo info-outline-symbolic; } | sort -u)
 
 # Icon references in the target: .blp/.ui/.xml/source files
 used=$(grep -rhoE "[A-Za-z0-9][A-Za-z0-9.-]*-symbolic" "$TARGET" \

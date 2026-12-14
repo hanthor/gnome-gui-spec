@@ -1,11 +1,14 @@
 # GNOME Symbolic Icon Reference
 
 > Icons from the Adwaita icon theme (scripts/counts.sh reports the exact number).
-> Re-verified 2026-12-14 against adwaita-icon-theme main (2026-11-12): 4 names that do not exist
-> there were removed (info-symbolic, info-outline-symbolic, input-pointing-stick-symbolic,
-> sidebar-hide-symbolic; use dialog-information-symbolic and sidebar-show-symbolic) and two
-> were added (folder-projects-symbolic, application-rss+xml-symbolic, which check-icons.sh cannot
-> match because of the +). Icons used by GTK/libadwaita internally but absent from this theme are not listed.
+> Re-verified 2026-12-14 against adwaita-icon-theme main (2026-11-12). Names removed because the theme has no such file:
+> info-symbolic (only bundled privately by gnome-software, data/icons/symbolic/info-symbolic.svg), input-pointing-stick-symbolic (only bundled privately by gnome-control-center,
+> panels/mouse/mouse.gresource.xml:20), sidebar-hide-symbolic (only referenced in gtk-demo; use sidebar-show-symbolic;
+> dialog-information-symbolic for status info). Added: folder-projects-symbolic, application-rss+xml-symbolic (check-icons.sh
+> cannot match the +).
+> **Exception, valid but not in the theme**: info-outline-symbolic is built into GTK itself (gtk/gtk/icons/info-outline-symbolic.svg,
+> gtk @ bc1e3d6) and used by Files, Settings, Calendar and Loupe, so it works in any GTK4 app; check-icons.sh whitelists it
+> (it is deliberately not in the counted list below). Other GTK-built-in names live in gtk/gtk/icons/ on gitlab.gnome.org.
 > All icons use -symbolic suffix for UI controls.
 
 ## Quick Reference: Most Common Icons

@@ -13,12 +13,12 @@ Still compile, still appear in older apps, must not appear in new code.
 | `AdwMessageDialog` | 1.6 | [`AdwAlertDialog`](alert-dialog.md) | `present(parent)` replaces `set_transient_for`; `choose()` is async-friendly |
 | `AdwAboutWindow` | 1.6 | `AdwAboutDialog` ([skills/about-dialog](../skills/about-dialog/SKILL.md)) | `AdwAboutDialog.new_from_appdata()` builds it from metainfo |
 | `AdwPreferencesWindow` | 1.6 | `AdwPreferencesDialog` ([skills/preferences-dialog](../skills/preferences-dialog/SKILL.md)) | |
-| `AdwEnumListModel` | 1.10 | `GtkEnumList` (GTK 4.23) | |
+| `AdwEnumListModel` | 1.10 | `GtkEnumList` (GTK 4.24) | |
 | `GtkDialog`, `GtkMessageDialog` | GTK 4.10 | `AdwDialog` / `AdwAlertDialog` | |
-| `GtkAboutDialog` | GTK 4.10 | `AdwAboutDialog` | |
+| `GtkAboutDialog` | not marked (see versions.md) | `AdwAboutDialog` | No `GDK_DEPRECATED_IN` on it, but the HIG/libadwaita path is `AdwAboutDialog`; lint flags it as legacy |
 | `GtkFileChooserDialog`, `GtkFileChooserNative` | GTK 4.10 | `GtkFileDialog` (uses the FileChooser portal) | |
 | `GtkColorChooserDialog`, `GtkFontChooserDialog` | GTK 4.10 | `GtkColorDialog`, `GtkFontDialog` | |
 | `GtkShortcutsWindow` | GTK 4.18 | [`AdwShortcutsDialog`](shortcuts-dialog.md) (libadwaita 1.8+) | |
 | `GtkAssistant` | GTK 4.10 | `AdwCarousel` / `AdwNavigationView` ([skills/wizard-assistant](../skills/wizard-assistant/SKILL.md)) | |
 
-GTK-side versions are from GTK's deprecation notes and were not re-verified against GTK source in this refresh.
+GTK-side versions verified 2026-12 against `GDK_DEPRECATED_IN_4_x` macros in GTK main (@ bc1e3d6); see [versions.md](../reference/versions.md).

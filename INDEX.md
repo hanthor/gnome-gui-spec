@@ -12,7 +12,7 @@
 - **[ONBOARD.md](ONBOARD.md)** — point any agent at this file; it installs and learns the library itself
 - **[QUICKSTART.md](QUICKSTART.md)** — zero → app → Flatpak, with lanes for Python, Rust, C, GJS
 
-## Skills (24)
+## Skills (25)
 
 ### Workflow
 | Folder | What it does |
@@ -23,6 +23,7 @@
 | [flatpak-packaging](skills/flatpak-packaging/SKILL.md) | Flatpak manifest, sandbox permissions, Flathub submission |
 | [github-actions-ci](skills/github-actions-ci/SKILL.md) | CI, Flatpak release automation, Xvfb GUI smoke tests |
 | [native-ness](skills/native-ness/SKILL.md) | What makes an app feel native on GNOME vs a port; fixes per tell |
+| [look-and-feel](skills/look-and-feel/SKILL.md) | Match the core apps' measured house style; checklist |
 | [portals-sandbox](skills/portals-sandbox/SKILL.md) | XDG portals via GTK/GLib APIs, minimal Flatpak finish-args, sandbox debugging |
 
 ### Patterns
@@ -75,6 +76,8 @@ One file per widget with Blueprint + XML + code examples in
 - [reference/app-templates.md](reference/app-templates.md) · [reference/layout-recipes.md](reference/layout-recipes.md) — skeleton widget trees
 - [reference/anti-patterns.md](reference/anti-patterns.md) — anti-patterns + build checklist
 - [reference/versions.md](reference/versions.md) — GNOME 51 / libadwaita 1.10 baseline, since-versions, deprecations
+- [reference/core-app-conventions.md](reference/core-app-conventions.md) — measured house style of ten core apps + HIG-vs-practice table; per-app pages in [reference/core-apps/](reference/core-apps/)
+- [reference/open-questions.md](reference/open-questions.md) — resolved / still-unknown verification items
 - [reference/blueprint.md](reference/blueprint.md) — blueprint-compiler changes
 - [reference/hig/](reference/hig/) — all **47 GNOME HIG pages** as markdown
 - [reference/icons.md](reference/icons.md) — **586 Adwaita symbolic icons**

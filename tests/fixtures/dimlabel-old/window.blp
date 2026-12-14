@@ -1,0 +1,7 @@
+using Gtk 4.0;
+
+// dim-label is correct here: this app builds against GNOME 47 (libadwaita 1.6), which has no dimmed class
+Gtk.Label {
+  label: _("Secondary");
+  styles ["dim-label"]
+}

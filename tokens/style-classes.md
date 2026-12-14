@@ -53,8 +53,15 @@
 | `large-title` | **Deprecated 1.2**: use `title-1` |
 | `dim-label` | **Deprecated 1.7**: use `dimmed` |
 
-*Not in libadwaita docs (do not rely on them as theme-provided):* `title` and `subtitle` as
-free-standing label classes, `large-button`. Older versions of this spec listed them.
+*`title` / `subtitle` are structural, not free-standing.* They are not in libadwaita's public style-class
+docs, but libadwaita sets them on its own inner labels (`src/adw-action-row.ui:53,73,92`,
+`adw-entry-row.ui:44,60`, `adw-window-title.ui:17`) and styles them only inside a container: `headerbar .title/.subtitle`
+(`src/stylesheet/widgets/_header-bar.scss:215-221`), `row > ... > .title/.subtitle` (`_lists.scss:149,449-466`),
+`.shortcuts-dialog > .subtitle`. Core apps reuse them inside custom list rows (gnome-software
+`src/gs-app-row.ui:29-116`), where the row scope applies. Rule: fine inside a `GtkListBoxRow`/headerbar-like
+container that you want to match AdwActionRow's look; elsewhere use `heading`/`title-N`/`caption`/`dimmed`.
+`large-button` is not in libadwaita docs: do not use it.
+unusable; libadwaita @ 50e4639 shows that was too strict.)
 
 ## Colors
 

@@ -65,7 +65,7 @@ patterns, and the one reference file — not this whole repo).
   response order (Cancel first, affirmative last).
 - **Color**: hard-coded hex/rgb where a CSS variable (`var(--accent-bg-color)`,
   `var(--error-color)`, …, see `tokens/colors.md`) or style class exists; deprecated
-  `.dim-label` (use `.dimmed`).
+  `.dim-label` (use `.dimmed` when the app targets libadwaita 1.7+; `lint-app.sh` warns, and fails only at 1.7+).
 - **Native-ness / sandbox**: forced themes, tray icons, shelling out to `xdg-open`,
   broad Flatpak `finish-args` (`skills/native-ness/SKILL.md`, `skills/portals-sandbox/SKILL.md`).
 - **i18n**: user-visible strings not wrapped in `_()` / marked translatable.

@@ -26,8 +26,7 @@
 | `document-new-symbolic` | New document |
 | `tab-new-symbolic` | New tab |
 | `view-refresh-symbolic` | Refresh/reload |
-| `info-symbolic` | Info/help |
-| `info-outline-symbolic` | Properties/details |
+| `info-outline-symbolic` | Info/help/details (GTK built-in) |
 | `view-restore-symbolic` | Leave fullscreen |
 | `edit-find-symbolic` | Search |
 | `system-search-symbolic` | System search |

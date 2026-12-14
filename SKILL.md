@@ -1,6 +1,6 @@
 ---
 name: gnome-gui
-description: Authoritative resource for building, auditing, and improving GNOME GTK4/libadwaita apps. Targets GNOME 51 / libadwaita 1.10 (GTK 4.23). Design tokens, a 47-file component library, 24 pattern skills, 47 mirrored HIG pages, 34 real-app audits, and lint scripts. Use when building a GNOME app, adding GNOME GUI features, auditing HIG compliance, packaging for Flatpak/Flathub, or when the user mentions GTK, libadwaita, Adw, Blueprint, or GNOME HIG.
+description: Authoritative resource for building, auditing, and improving GNOME GTK4/libadwaita apps. Targets GNOME 51 / libadwaita 1.10 (GTK 4.24). Design tokens, a 47-file component library, 25 pattern skills, 47 mirrored HIG pages, 34 real-app audits, and lint scripts. Use when building a GNOME app, adding GNOME GUI features, auditing HIG compliance, packaging for Flatpak/Flathub, or when the user mentions GTK, libadwaita, Adw, Blueprint, or GNOME HIG.
 ---
 
 # GNOME GUI — Router
@@ -33,6 +33,7 @@ master guide unless routing below fails.
 | About dialog / app metadata | `skills/about-dialog/SKILL.md` |
 | Accessibility | `skills/accessibility/SKILL.md` |
 | Feels like a port / "make it native" | `skills/native-ness/SKILL.md` |
+| Match the look of Settings/Files/Text Editor etc. (sizes, spacing, menus, dialogs) | `skills/look-and-feel/SKILL.md` |
 | Files, URLs, notifications, Flatpak permissions | `skills/portals-sandbox/SKILL.md` |
 | Confirm/alert dialog, custom dialog | `components/alert-dialog.md`, `components/dialog.md` |
 | Flatpak / Flathub | `skills/flatpak-packaging/SKILL.md` |
@@ -49,6 +50,7 @@ master guide unless routing below fails.
 | Spacing/margin values | `tokens/spacing.md` |
 | Window sizes, sidebar widths, breakpoints | `tokens/sizing.md` |
 | Font classes, capitalization | `tokens/typography.md` |
+| Measured house style of the core apps; HIG vs practice | `reference/core-app-conventions.md` (per-app: `reference/core-apps/<app>.md`) |
 | Window structure / which navigation pattern | `reference/app-architecture.md` |
 | App skeleton to copy | `reference/layout-recipes.md` or `reference/app-templates.md` |
 | What NOT to do + release checklist | `reference/anti-patterns.md` |

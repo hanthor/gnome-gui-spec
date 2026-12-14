@@ -59,7 +59,7 @@ template $MyWindow: Adw.ApplicationWindow {
         name: "about-page";
         title: _("_About");
         use-underline: true;
-        icon-name: "info-symbolic";
+        icon-name: "info-outline-symbolic";
         child: Adw.StatusPage {
           title: _("My App");
           description: _("A GNOME app built from the quick-start template.");
