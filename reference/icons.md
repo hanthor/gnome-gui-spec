@@ -9,6 +9,12 @@
 > **Exception, valid but not in the theme**: info-outline-symbolic is built into GTK itself (gtk/gtk/icons/info-outline-symbolic.svg,
 > gtk @ bc1e3d6) and used by Files, Settings, Calendar and Loupe, so it works in any GTK4 app; check-icons.sh whitelists it
 > (it is deliberately not in the counted list below). Other GTK-built-in names live in gtk/gtk/icons/ on gitlab.gnome.org.
+> **Removed upstream, not listed**: the emblems `emblem-ok`, `emblem-default`, `emblem-favorite`, `emblem-synchronizing`,
+> `emblem-documents`, `emblem-music`, `emblem-photos`, `emblem-shared`, `emblem-videos` (`-symbolic`) lived in
+> `symbolic/emblems/` up to adwaita-icon-theme 46 (so a 46 host still has emblem-ok-symbolic) and were deleted by the
+> commit "symbolic: remove emblems" (2024-11-13, in 47; only `emblem-important` and `emblem-system` survive, in
+> `symbolic/legacy/`; checked on main 2026-11-12). GNOME 47+ runtimes lack them: use `object-select-symbolic` (ok/default),
+> `starred-symbolic` (favorite), `view-refresh-symbolic` (synchronizing). check-icons.sh reports them with that replacement.
 > All icons use -symbolic suffix for UI controls.
 
 ## Quick Reference: Most Common Icons

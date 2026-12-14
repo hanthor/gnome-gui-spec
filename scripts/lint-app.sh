@@ -2,17 +2,156 @@
 # lint-app.sh — quick HIG/infrastructure lint for a GTK4/libadwaita app.
 # Runs the checks that are automatable; the rest need skills/hig-audit.
 #
-# Usage: scripts/lint-app.sh [path-to-app-source]   (default: .)
+# Usage: scripts/lint-app.sh [options] [path-to-app-source]   (default: .)
+#   --exclude PATTERN       skip a directory (repeatable). A pattern with a "/" is a path relative
+#                           to the target (frontends/xfce), otherwise a directory name (vendor)
+#   --manifest FILE         use this Flatpak manifest (permissions + libadwaita floor)
+#   --flatpak-runtime N     GNOME runtime-version to derive the floor from (e.g. 50), no manifest needed
+#   --adw-floor 1.N         state the libadwaita floor directly (wins over every other source)
+#   --include-tests         also scan tests/, test/ (skipped by default: fixtures are not the app)
+#   --no-default-excludes   scan everything (no tests, vendored trees, submodules, sibling frontends)
+# Default scope: build dirs, tests/, vendored trees (vendor, third_party, subprojects), git
+# submodules, and, when the target has a frontends/ directory, every frontends/* that does not
+# use libadwaita (sibling toolkits in a monorepo) are not scanned. The Scope section says what was skipped.
 # Exit:  0 = clean, 1 = findings
 set -uo pipefail
 
-TARGET="${1:-.}"
+# Newest stable libadwaita minor, assumed when the app declares no floor (reference/versions.md:
+# GNOME 51 = libadwaita 1.10). Update with the "Current baseline" table.
+NEWEST_ADW_MINOR=10
+
 SPEC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
 finding() { fail=1; printf '  ✗ %s\n' "$1"; }
 section() { printf '\n== %s ==\n' "$1"; }
 
+user_excludes=(); opt_manifest=""; opt_runtime=""; opt_floor=""; include_tests=0; default_excludes=1; TARGET="."
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --exclude) user_excludes+=("${2:?--exclude needs a pattern}"); shift 2 ;;
+    --manifest) opt_manifest="${2:?--manifest needs a file}"; shift 2 ;;
+    --flatpak-runtime) opt_runtime="${2:?--flatpak-runtime needs a number}"; shift 2 ;;
+    --adw-floor) opt_floor="${2:?--adw-floor needs 1.N}"; shift 2 ;;
+    --include-tests) include_tests=1; shift ;;
+    --no-default-excludes) default_excludes=0; shift ;;
+    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --*) echo "lint-app: unknown option $1" >&2; exit 2 ;;
+    *) TARGET="$1"; shift ;;
+  esac
+done
+case "$opt_manifest" in /*|"") ;; *) opt_manifest="$(pwd)/$opt_manifest" ;; esac
+
 cd "$TARGET" || { echo "lint-app: cannot cd to $TARGET" >&2; exit 2; }
+[ -z "$opt_manifest" ] || [ -f "$opt_manifest" ] || { echo "lint-app: manifest $opt_manifest not found" >&2; exit 2; }
+
+# ---- file list: every check reads from it, so exclusions apply everywhere ----
+excl_names=(); excl_paths=(); skipped_notes=()
+if [ "$default_excludes" = 1 ]; then
+  excl_names+=(build _build builddir target .git .flatpak-builder node_modules po vendor third_party subprojects .venv venv __pycache__)
+  [ "$include_tests" = 1 ] || excl_names+=(tests test testing)
+  excl_paths+=(fisherman)
+  if [ -f .gitmodules ]; then
+    while IFS= read -r sm; do [ -n "$sm" ] && excl_paths+=("${sm#./}"); done < <(sed -n 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*//p' .gitmodules)
+  fi
+  if [ -d frontends ]; then
+    for d in frontends/*/; do
+      d="${d%/}"; [ -d "$d" ] || continue
+      if ! grep -rqE 'libadwaita|\bAdw[.A-Z:]|adw::|using Gtk 4' "$d" --exclude-dir=build --exclude-dir=_build --exclude-dir=.git --exclude-dir=target 2>/dev/null; then
+        excl_paths+=("$d"); skipped_notes+=("$d (no libadwaita: another toolkit's frontend)")
+      fi
+    done
+  fi
+fi
+for u in "${user_excludes[@]}"; do
+  case "$u" in */*) excl_paths+=("${u#./}"); skipped_notes+=("$u (--exclude)") ;; *) excl_names+=("$u"); skipped_notes+=("$u/ (--exclude)") ;; esac
+done
+prune=()
+for n in "${excl_names[@]}"; do prune+=(-name "$n" -o); done
+for pth in "${excl_paths[@]}"; do prune+=(-path "./${pth%/}" -o); done
+ALLF=$(mktemp); trap 'rm -f "$ALLF"' EXIT
+find . \( "${prune[@]}" -false \) -prune -o -type f -print0 > "$ALLF" 2>/dev/null
+# G <ext-regex> <grep args...>: grep (with file names) over the scanned files whose extension matches
+G() { local ext=$1; shift; grep -zE "\.($ext)\$" "$ALLF" | xargs -0 -r grep -H "$@" 2>/dev/null; }
+# files_re <regex>: scanned file names (one per line) matching a regex on the path
+files_re() { tr '\0' '\n' < "$ALLF" | grep -E "$1" || true; }
+SRC_EXT='blp|ui|py|rs|c|h|vala|js|ts|xml|css'
+CODE_EXT='py|rs|c|h|vala|js|ts'
+
+section "Scope"
+echo "  scanning: $(pwd) ($(tr -cd '\0' < "$ALLF" | wc -c) files)"
+if [ "$default_excludes" = 0 ]; then echo "  default exclusions off"
+else
+  [ "$include_tests" = 1 ] || echo "  skipped: tests/ and test/ directories (--include-tests to scan them)"
+  [ -f .gitmodules ] && echo "  skipped: git submodules ($(sed -n 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*//p' .gitmodules | tr '\n' ' '))"
+fi
+for n in "${skipped_notes[@]}"; do echo "  skipped: $n"; done
+
+# ---- Flatpak manifest choice and libadwaita floor ----
+# Manifests: files with finish-args. In a monorepo several exist (other toolkits, Devel variants), so
+# prefer --manifest, then the one whose app-id matches this app's desktop/metainfo id, then the GNOME ones.
+mapfile -t all_manifests < <(G 'json|ya?ml' -lE '"finish-args"|^finish-args:' | sort -u)
+manifest_why=""; manifests=()
+if [ -n "$opt_manifest" ]; then
+  manifests=("$opt_manifest"); manifest_why="--manifest"
+elif [ "${#all_manifests[@]}" -gt 0 ]; then
+  app_ids=$({ files_re '\.desktop(\.in)?$' | sed 's|.*/||; s/\.in$//; s/\.desktop$//'
+              files_re '\.(metainfo|appdata)\.xml(\.in)?$' | while IFS= read -r f; do sed -n 's|.*<id>\([^<]*\)</id>.*|\1|p' "$f" | head -1 | sed 's/\.desktop$//'; done
+            } | grep -E '^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$' | sort -u)
+  for m in "${all_manifests[@]}"; do
+    mid=$(grep -hoE '"(app-)?id"[[:space:]]*:[[:space:]]*"[^"]+"|^(app-)?id:[[:space:]]*[^[:space:]]+' "$m" | head -1 | sed -E 's/^"?(app-)?id"?[[:space:]]*:[[:space:]]*//; s/"//g')
+    if [ -n "$mid" ] && grep -qxF "$mid" <<< "$app_ids"; then manifests+=("$m"); manifest_why="app-id $mid matches the app's desktop/metainfo id"; fi
+  done
+  if [ "${#manifests[@]}" -eq 0 ]; then
+    for m in "${all_manifests[@]}"; do grep -q 'org\.gnome\.Platform' "$m" && manifests+=("$m"); done
+    [ "${#manifests[@]}" -gt 0 ] && manifest_why="GNOME-runtime manifests (no app-id match)"
+  fi
+  if [ "${#manifests[@]}" -eq 0 ] && [ "${#all_manifests[@]}" -eq 1 ]; then manifests=("${all_manifests[@]}"); manifest_why="only manifest"; fi
+fi
+
+# Floor sources, first hit wins: --adw-floor, meson.build dependency('libadwaita-1', version: '>= 1.N'),
+# Cargo.toml features = ["v1_N"], --flatpak-runtime, the chosen GNOME manifest's runtime-version
+# (GNOME 44=1.3 45=1.4 46=1.5 47=1.6 48=1.7 49=1.8 50=1.9 51=1.10), else the newest stable (assumed).
+adw_minor=""; adw_src=""
+runtime_to_minor() { [ "$1" -ge 44 ] 2>/dev/null && echo $(($1 - 41)); }
+if [ -n "$opt_floor" ]; then
+  adw_minor="${opt_floor#1.}"; adw_src="--adw-floor"
+fi
+if [ -z "$adw_minor" ]; then
+  adw_minor=$(G 'build' -hoE "libadwaita-1['\"]?[^)]*version: *['\"][><=! ]*1\.[0-9]+" | grep -oE '1\.[0-9]+$' | cut -d. -f2 | sort -n | head -1)
+  [ -n "$adw_minor" ] && adw_src="meson.build dependency('libadwaita-1') >= 1.$adw_minor"
+fi
+if [ -z "$adw_minor" ]; then
+  adw_minor=$(G 'toml' -hoE 'v1_[0-9]+' | cut -d_ -f2 | sort -n | tail -1)
+  [ -n "$adw_minor" ] && adw_src="Cargo.toml feature v1_$adw_minor"
+fi
+if [ -z "$adw_minor" ] && [ -n "$opt_runtime" ]; then
+  adw_minor=$(runtime_to_minor "$opt_runtime"); [ -n "$adw_minor" ] && adw_src="--flatpak-runtime $opt_runtime (GNOME $opt_runtime)"
+fi
+if [ -z "$adw_minor" ] && [ "${#manifests[@]}" -gt 0 ]; then
+  for m in "${manifests[@]}"; do
+    grep -q 'org\.gnome\.Platform' "$m" || continue
+    rv=$(grep -hoE "[\"']?runtime-version[\"']?: *[\"']?[0-9]+" "$m" | grep -oE '[0-9]+' | head -1)
+    mm=$(runtime_to_minor "$rv")
+    if [ -n "$mm" ] && { [ -z "$adw_minor" ] || [ "$mm" -lt "$adw_minor" ]; }; then adw_minor=$mm; adw_src="Flatpak runtime-version $rv in $m (GNOME runtime sets the floor)"; fi
+  done
+fi
+adw_assumed=0
+if [ -z "$adw_minor" ]; then
+  adw_minor=$NEWEST_ADW_MINOR; adw_assumed=1
+  adw_src="none declared (no meson.build version, Cargo feature or GNOME Flatpak runtime-version): assuming the newest stable, libadwaita 1.$NEWEST_ADW_MINOR (GNOME 51)"
+fi
+
+section "Libadwaita floor and Flatpak manifest"
+echo "  floor: 1.$adw_minor — $adw_src"
+[ "$adw_assumed" = 1 ] && echo "  note: floor ASSUMED, not declared; version-gated rules (.dim-label, AdwDialog) apply as for 1.$NEWEST_ADW_MINOR. Declare dependency('libadwaita-1', version: '>= 1.N') or pass --adw-floor / --flatpak-runtime"
+if [ "${#all_manifests[@]}" -gt 1 ] || [ -n "$opt_manifest" ]; then
+  echo "  note: ${#all_manifests[@]} Flatpak manifests in scope; using: ${manifests[*]:-none} (${manifest_why:-none chose})"
+  [ "${#manifests[@]}" -eq 0 ] && echo "  note: none of them is a GNOME-runtime or app-id match; pass --manifest FILE to pick one"
+elif [ "${#manifests[@]}" -eq 1 ]; then
+  echo "  manifest: ${manifests[0]}"
+else
+  echo "  (no Flatpak manifest)"
+fi
 
 section "Blueprint syntax"
 if command -v blueprint-compiler >/dev/null 2>&1; then
@@ -30,7 +169,7 @@ if command -v blueprint-compiler >/dev/null 2>&1; then
         echo "$out" | head -5 | sed 's/^/      /'
       fi
     fi
-  done < <(find . -name '*.blp' -not -path '*/build/*' -not -path '*/_build/*')
+  done < <(files_re '\.blp$')
   [ "$found_blp" = 0 ] && echo "  (no .blp files)"
   [ "$found_blp" = 1 ] && [ "$stale" = 0 ] && [ "$fail" = 0 ] && echo "  ok"
   [ "$stale" -gt 0 ] && echo "  note: $stale file(s) skipped: blueprint-compiler ${bpver:-?} or the installed libadwaita typelib is too old for the widgets used (see reference/blueprint.md)"
@@ -39,7 +178,7 @@ else
 fi
 
 section "GSettings schemas"
-schemas=$(find . -name '*.gschema.xml' -not -path '*/build/*' -not -path '*/_build/*')
+schemas=$(files_re '\.gschema\.xml$')
 if [ -n "$schemas" ]; then
   schema_ok=1
   while IFS= read -r schema; do
@@ -93,15 +232,13 @@ GtkFontChooserDialog@gtk_font_chooser_dialog_@GtkFontDialog
 GtkShortcutsWindow@gtk_shortcuts_window_@AdwShortcutsDialog (libadwaita 1.8+)
 GtkAssistant@gtk_assistant_@AdwNavigationView / AdwCarousel
 GtkDialog@gtk_dialog_(new|run|add|get_content|set_default|response)@AdwDialog / AdwAlertDialog'
-src_inc=(--include='*.blp' --include='*.ui' --include='*.py' --include='*.rs' --include='*.c' --include='*.h' --include='*.vala' --include='*.js' --include='*.ts' --include='*.xml' --include='*.css')
-src_exc=(--exclude-dir=build --exclude-dir=_build --exclude-dir=target --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=po)
 dep_found=0
 while IFS='@' read -r name snake repl; do
   [ -z "$name" ] && continue
   short="${name#Adw}"; short="${short#Gtk}"; ns="Adw"; [[ "$name" == Gtk* ]] && ns="Gtk"
   # AdwFlap | Adw.Flap | adw::Flap | adw_flap_xxx
   re="\\b${name}\\b|\\b${ns}\\.${short}\\b|\\b${ns,,}::${short}\\b|\\b${snake}"
-  hits=$(grep -rnE "$re" "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -5 || true)
+  hits=$(G "$SRC_EXT" -nE "$re" | head -5 || true)
   if [ -n "$hits" ]; then
     dep_found=1; fail=1
     echo "$hits" | sed 's/^/  ✗ /'
@@ -110,51 +247,31 @@ while IFS='@' read -r name snake repl; do
 done <<< "$deprecated_table"
 if [ "$dep_found" = 0 ]; then echo "  ok"; fi
 
-# Lowest libadwaita 1.x minor the app targets, or empty if undetectable. Sources, first hit wins:
-# meson.build  dependency('libadwaita-1', version: '>= 1.N')   (the app's stated floor)
-# Cargo.toml   libadwaita ... features = ["v1_N"]
-# Flatpak      runtime-version "N" -> libadwaita (GNOME 44=1.3 45=1.4 46=1.5 47=1.6 48=1.7 49=1.8 50=1.9 51=1.10)
-detect_adw_minor() {
-  local v f
-  v=$(grep -rhoE "libadwaita-1['\"]?[^)]*version: *['\"][><=! ]*1\.[0-9]+" --include=meson.build "${src_exc[@]}" . 2>/dev/null | grep -oE '1\.[0-9]+$' | cut -d. -f2 | sort -n | head -1)
-  [ -z "$v" ] && v=$(grep -rhoE 'v1_[0-9]+' --include=Cargo.toml "${src_exc[@]}" . 2>/dev/null | cut -d_ -f2 | sort -n | tail -1)
-  if [ -z "$v" ]; then
-    f=$(grep -rlE '"finish-args"|^finish-args:' --include='*.json' --include='*.yml' --include='*.yaml' "${src_exc[@]}" . 2>/dev/null | head -1)
-    if [ -n "$f" ]; then
-      v=$(grep -hoE "[\"']?runtime-version[\"']?: *[\"']?[0-9]+" "$f" | grep -oE '[0-9]+' | head -1)
-      [ -n "$v" ] && { [ "$v" -ge 44 ] 2>/dev/null && v=$((v - 41)) || v=; }   # GNOME 44..51 -> 3..10 (49=8, 50=9, 51=10)
-    fi
-  fi
-  echo "$v"
-}
-
 section "Deprecated style classes and autoloaded CSS"
-hits=$(grep -rnE '\.(large-title|app-notification)\b|"(large-title|app-notification)"|styles \[[^]]*"large-title"' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -15 || true)
+hits=$(G "$SRC_EXT" -nE '\.(large-title|app-notification)\b|"(large-title|app-notification)"|styles \[[^]]*"large-title"' | head -15 || true)
 report_hits "$hits" ".large-title → .title-1, .app-notification → AdwToast (tokens/style-classes.md)" 15
 # .dim-label is only wrong where .dimmed exists (libadwaita 1.7+); older targets must keep it
-dim_hits=$(grep -rnE '\.dim-label\b|"dim-label"|styles \[[^]]*"dim-label"' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -15 || true)
+dim_hits=$(G "$SRC_EXT" -nE '\.dim-label\b|"dim-label"|styles \[[^]]*"dim-label"' | head -15 || true)
 if [ -n "$dim_hits" ]; then
-  adw_minor=$(detect_adw_minor)
-  if [ -n "$adw_minor" ] && [ "$adw_minor" -ge 7 ]; then
-    report_hits "$dim_hits" ".dim-label → .dimmed (app targets libadwaita 1.$adw_minor; .dimmed since 1.7, tokens/style-classes.md)" 15
+  if [ "$adw_minor" -ge 7 ]; then
+    report_hits "$dim_hits" ".dim-label → .dimmed (app targets libadwaita 1.$adw_minor$([ "$adw_assumed" = 1 ] && echo ', assumed: see floor above'); .dimmed since 1.7, tokens/style-classes.md)" 15
   else
     fail_saved=$fail
     echo "$dim_hits" | sed 's/^/  ! /'
-    if [ -n "$adw_minor" ]; then floor="1.$adw_minor (< 1.7)"; else floor="not detectable (no meson.build version, Cargo feature or Flatpak runtime-version)"; fi
-    echo "      → warning: .dim-label is deprecated since libadwaita 1.7 (use .dimmed); not a finding because the app's libadwaita floor is $floor"
+    echo "      → warning: .dim-label is deprecated since libadwaita 1.7 (use .dimmed); not a finding because the app's libadwaita floor is 1.$adw_minor (< 1.7)"
     fail=$fail_saved
   fi
 else
   echo "  ok"
 fi
-hits=$(find . \( -name 'style-dark.css' -o -name 'style-hc.css' -o -name 'style-hc-dark.css' \) -not -path '*/build/*' -not -path '*/_build/*' -not -path './.git/*' 2>/dev/null || true)
+hits=$(files_re '(^|/)style-(dark|hc|hc-dark)\.css$')
 report_hits "$hits" "autoloaded style-dark/hc CSS is deprecated in libadwaita 1.9: use one style.css with prefers-color-scheme / prefers-contrast media queries"
 
 section "Window minimum size"
 # Core apps (Files, Console, Loupe, Clocks, ...) request 360 wide; HIG adaptive.md: scale down to 360x294.
 # Note only (a desktop-only app may have a reason): checks the first width-request within 12 lines of a window declaration.
-wide=$(find . \( -name '*.blp' -o -name '*.ui' \) -not -path '*/build/*' -not -path '*/_build/*' -not -path './.git/*' -print0 2>/dev/null \
-  | xargs -0 awk 'FNR==1{n=-1} /Adw\.ApplicationWindow|AdwApplicationWindow/{n=FNR} n>0 && FNR>=n && FNR<=n+12 && /width-request/ && !/height-request/ {v=$0; gsub(/[^0-9]/,"",v); if (v+0>360) print FILENAME ":" FNR ": width-request " v; n=-1}' 2>/dev/null || true)
+wide=$(files_re '\.(blp|ui)$' | tr '\n' '\0' \
+  | xargs -0 -r awk 'FNR==1{n=-1} /Adw\.ApplicationWindow|AdwApplicationWindow/{n=FNR} n>0 && FNR>=n && FNR<=n+12 && /width-request/ && !/height-request/ {v=$0; gsub(/[^0-9]/,"",v); if (v+0>360) print FILENAME ":" FNR ": width-request " v; n=-1}' 2>/dev/null || true)
 if [ -n "$wide" ]; then
   echo "$wide" | sed 's/^/  ! /'
   echo "      → note: main window requests more than 360 px width; core GNOME apps stay at 360 and adapt with an AdwBreakpoint (reference/core-app-conventions.md)"
@@ -163,43 +280,45 @@ else
 fi
 
 section "Native-ness (GNOME conventions)"
-hits=$(grep -rnE 'gtk-application-prefer-dark-theme|(setenv|putenv|environ|set_var).*GTK_THEME' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | grep -v '^\./README' | head -5 || true)
+hits=$(G "$SRC_EXT" -nE 'gtk-application-prefer-dark-theme|(setenv|putenv|environ|set_var).*GTK_THEME' | grep -v '^\./README' | head -5 || true)
 report_hits "$hits" "do not force a theme; AdwApplication follows the system. Per-app override: AdwStyleManager.color-scheme" 5
-hits=$(grep -rnE 'Gtk(\.|::)?StatusIcon|AppIndicator|appindicator|libayatana' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -5 || true)
+hits=$(G "$SRC_EXT" -nE 'Gtk(\.|::)?StatusIcon|AppIndicator|appindicator|libayatana' | head -5 || true)
 report_hits "$hits" "GNOME has no system tray: use notifications + the Background portal (skills/portals-sandbox)" 5
-hits=$(grep -rnE '"(xdg-open|notify-send)"|\bos\.system\(.xdg-open|Command::new\("(xdg-open|notify-send)"' "${src_inc[@]}" "${src_exc[@]}" . 2>/dev/null | head -5 || true)
+hits=$(G "$SRC_EXT" -nE '"(xdg-open|notify-send)"|\bos\.system\(.xdg-open|Command::new\("(xdg-open|notify-send)"' | head -5 || true)
 report_hits "$hits" "use Gtk.UriLauncher / Gio.Notification (portals) instead of shelling out" 5
-mapfile -t manifests < <(grep -rlE '"finish-args"|^finish-args:' --include='*.json' --include='*.yml' --include='*.yaml' "${src_exc[@]}" . 2>/dev/null | head -5 || true)
 if [ "${#manifests[@]}" -gt 0 ]; then
-  hits=$(grep -nE -e '--filesystem=(host|home)(:|"|$|[^-])' -e '--talk-name=org\.freedesktop\.Flatpak' -e '--socket=x11' "${manifests[@]}" 2>/dev/null | grep -vE 'fallback-x11' || true)
+  hits=$(grep -nHE -e '--filesystem=(host|home)(:|"|$|[^-])' -e '--talk-name=org\.freedesktop\.Flatpak' -e '--socket=x11' "${manifests[@]}" 2>/dev/null | grep -vE 'fallback-x11' || true)
   report_hits "$hits" "broad Flatpak permissions: prefer portals; x11 only as fallback-x11 (skills/portals-sandbox)" 8
 else
   echo "  (no Flatpak manifest found)"
 fi
-desktop=$(find . -name '*.desktop*' -not -path '*/build/*' -not -path './.git/*' | head -1)
-meta=$(find . -name '*.metainfo.xml*' -o -name '*.appdata.xml*' | grep -v build | head -1)
+desktop=$(files_re '\.desktop(\.in)?$' | head -1)
+meta=$(files_re '\.(metainfo|appdata)\.xml(\.in)?$' | head -1)
 [ -n "$desktop" ] || echo "  note: no .desktop file found (needed for launcher integration)"
 [ -n "$meta" ] || echo "  note: no .metainfo.xml found (needed for GNOME Software / Flathub)"
 
 section "Hardcoded colors in UI/CSS"
-hits=$(grep -rnE '#[0-9a-fA-F]{6}\b|rgba?\(' --include='*.css' --include='*.blp' --include='*.ui' . 2>/dev/null | grep -v -e build/ -e '@' -e 'var(--' || true)
+hits=$(G 'css|blp|ui' -nE '#[0-9a-fA-F]{6}\b|rgba?\(' | grep -v -e '@' -e 'var(--' || true)
 report_hits "$hits" "use CSS variables (var(--accent-bg-color), var(--error-color), …): tokens/colors.md"
 
 section "Ellipsis"
 # UI files: any '...' is wrong. Source files: only inside string literals.
 hits=$(
-  { grep -rn '\.\.\.' --include='*.blp' --include='*.ui' . 2>/dev/null
-    grep -rnE '"[^"]*\.\.\.[^"]*"' --include='*.py' --include='*.rs' --include='*.c' --include='*.vala' --include='*.js' \
-      --exclude-dir=tests --exclude-dir=test --exclude-dir=docs . 2>/dev/null
-  } | grep -v -e build/ -e target/ || true)
+  { G 'blp|ui' -n '\.\.\.'
+    G 'py|rs|c|vala|js' -nE '"[^"]*\.\.\.[^"]*"'
+  } || true)
 report_hits "$hits" "use the … character, not three dots"
 
 section "Untranslated tooltips in code-built UI"
-hits=$(grep -rnE 'set_tooltip_text\s*\(\s*(Some\s*\(\s*)?"' --include='*.py' --include='*.rs' --include='*.c' --include='*.vala' --include='*.js' . 2>/dev/null | grep -v -e build/ -e target/ || true)
+hits=$(G "$CODE_EXT" -nE 'set_tooltip_text\s*\(\s*(Some\s*\(\s*)?"' || true)
 report_hits "$hits" 'wrap user-visible strings in gettext: _("…") / tr("…")' 15
 
 section "Icon names"
-icon_out=$(bash "$SPEC_DIR/scripts/check-icons.sh" .) || fail=1
+icon_args=(); [ "$include_tests" = 1 ] && icon_args+=(--include-tests)
+[ "$default_excludes" = 0 ] && icon_args+=(--no-default-excludes)
+for n in "${excl_names[@]}"; do icon_args+=(--exclude "$n"); done
+for n in "${excl_paths[@]}"; do icon_args+=(--exclude "$n"); done
+icon_out=$(bash "$SPEC_DIR/scripts/check-icons.sh" "${icon_args[@]}" .) || fail=1
 echo "$icon_out" | sed 's/^/  /'
 
 echo
