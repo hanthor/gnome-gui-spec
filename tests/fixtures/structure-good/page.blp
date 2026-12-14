@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A ScrolledWindow around a plain Box is fine; PreferencesPage scrolls itself
+template $ExamplePage: Adw.Bin {
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup {}
+  }
+}
+
+template $ExampleList: Adw.Bin {
+  ScrolledWindow {
+    Box {}
+  }
+}

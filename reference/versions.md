@@ -52,7 +52,7 @@ Verified from `ADW_AVAILABLE_IN_1_x` on each type in `src/adw-*.h`.
 | `AdwPreferencesWindow` | 1.6 | `AdwPreferencesDialog` |
 | `AdwEnumListModel` / `AdwEnumListItem` | 1.10 | `GtkEnumList` (GTK 4.23) |
 | `style-dark.css`, `style-hc.css`, `style-hc-dark.css` autoload | 1.9 | `style.css` with `@media (prefers-color-scheme: dark)` / `prefers-contrast` |
-| `.dim-label` | 1.7 | `.dimmed` (or `--dim-opacity`); keep `.dim-label` if you support libadwaita < 1.7 |
+| `.dim-label` | 1.7 | `.dimmed` (or `--dim-opacity`); keep `.dim-label` if you support libadwaita < 1.7. The floor is the app's declared one, else its Flatpak runtime (GNOME 48 = 1.7), else the newest stable is assumed (`lint-app.sh` prints which) |
 | `.opaque` button | 1.6 | `.suggested-action` with overridden `--accent-*` variables |
 | `.large-title` | 1.2 | `.title-1` |
 | `.content` (list) | - | `.boxed-list` |

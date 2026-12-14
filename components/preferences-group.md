@@ -75,3 +75,5 @@ page.add(&group);
 - components/switch-row.md
 - components/action-row.md
 - components/combo-row.md
+
+`AdwPreferencesPage` scrolls by itself: do not wrap it in a `GtkScrolledWindow` (two nested scrollers fight over kinetic scrolling and scrollbars; `lint-app.sh` flags it). For free-form content use `AdwClamp` + `Box`, not a group.

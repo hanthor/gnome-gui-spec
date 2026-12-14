@@ -27,23 +27,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck
           shellcheck -S warning scripts/*.sh
 
-      - name: lint-app.sh catches the bad fixture and passes the good one
-        run: |
-          # fixtures must stay in the repo: they are the script's regression test
-          ! scripts/lint-app.sh tests/fixtures/bad >/tmp/bad.out
-          grep -q 'AdwFlap is deprecated' /tmp/bad.out
-          grep -q 'AdwMessageDialog is deprecated' /tmp/bad.out
-          grep -q 'dim-label' /tmp/bad.out
-          scripts/lint-app.sh tests/fixtures/good
-          scripts/lint-app.sh tests/fixtures/winsize-wide >/tmp/win.out
-          grep -q 'width-request 640' /tmp/win.out
-          # .dim-label: warning unless the app targets libadwaita >= 1.7 (meson.build floor or Flatpak runtime-version)
-          scripts/lint-app.sh tests/fixtures/dimlabel-old >/tmp/dim-old.out
-          grep -q 'warning: .dim-label' /tmp/dim-old.out
-          ! scripts/lint-app.sh tests/fixtures/dimlabel-new >/tmp/dim-new.out
-          grep -q 'app targets libadwaita 1.7' /tmp/dim-new.out
-          ! scripts/lint-app.sh tests/fixtures/dimlabel-runtime >/tmp/dim-rt.out
-          grep -q 'app targets libadwaita 1.7' /tmp/dim-rt.out
+      - name: lint-app.sh / check-icons.sh against the bad and good fixtures
+        run: scripts/test-lint.sh
 
       - name: package.json is valid
         run: python3 -c "import json; json.load(open('package.json'))"

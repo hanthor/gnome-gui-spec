@@ -1,0 +1,6 @@
+{
+  "id": "org.example.Mono",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "finish-args": ["--share=ipc", "--socket=wayland", "--socket=fallback-x11", "--device=dri"]
+}

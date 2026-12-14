@@ -1,0 +1,7 @@
+using Gtk 4.0;
+
+// No floor declared anywhere (no meson.build, no manifest): the newest stable is assumed, so this is a finding
+Gtk.Label {
+  label: _("Secondary");
+  styles ["dim-label"]
+}

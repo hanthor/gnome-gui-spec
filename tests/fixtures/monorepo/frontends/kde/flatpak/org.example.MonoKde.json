@@ -1,0 +1,6 @@
+{
+  "id": "org.example.MonoKde",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "6.8",
+  "finish-args": ["--share=ipc", "--socket=x11", "--filesystem=host"]
+}

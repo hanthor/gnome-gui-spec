@@ -1,0 +1,3 @@
+[submodule "fisherman"]
+	path = fisherman
+	url = https://example.org/fisherman.git

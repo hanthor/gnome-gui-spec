@@ -1,0 +1,7 @@
+using Gtk 4.0;
+
+// runtime 50 = libadwaita 1.9: .dim-label is a finding (Devel manifest says 46, must not win)
+Gtk.Label {
+  label: _("Secondary");
+  styles ["dim-label"]
+}
