@@ -17,7 +17,7 @@ sudo dnf install flatpak flatpak-builder meson blueprint-compiler gtk4-devel lib
 sudo apt install flatpak flatpak-builder meson blueprint-compiler libgtk-4-dev libadwaita-1-dev
 # Everyone: the GNOME runtime the Flatpak will use
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install -y flathub org.gnome.Platform//48 org.gnome.Sdk//48
+flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
 ```
 
 Decide your **app ID** now — it names everything: `org.example.MyApp`, or
@@ -61,7 +61,7 @@ Best for: production apps, performance, type safety. Loupe's stack.
    ```
 3. Flatpak: copy *Flatpak manifest (Rust)* (uses the rust-stable SDK extension):
    ```bash
-   flatpak install -y flathub org.freedesktop.Sdk.Extension.rust-stable//24.08
+   flatpak install -y flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
    flatpak-builder --user --install --force-clean build-flatpak org.example.MyApp.json
    flatpak run org.example.MyApp
    ```
@@ -116,7 +116,7 @@ appstreamcli validate data/*.metainfo.xml*
 Copy the workflows from [skills/github-actions-ci/SKILL.md](skills/github-actions-ci/SKILL.md)
 (distilled from a production GNOME suite):
 
-- `ci.yml` — build + test on every push (Ubuntu 24.04 ships GTK 4.14/libadwaita 1.5)
+- `ci.yml` — build + test on every push (Ubuntu 24.04 ships libadwaita 1.5: too old for 1.6+ widgets; use the GNOME SDK container)
 - `flatpak.yml` — prove the manifest builds on PRs; attach `.flatpak` bundles to tagged releases
 - optional GUI smoke tests under Xvfb/AT-SPI, and OCI publishing to GHCR
 

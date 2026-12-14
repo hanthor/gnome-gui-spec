@@ -1,5 +1,7 @@
 # GNOME Connections — GUI Widget & Pattern Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `f8bf366` (2026-12-10) with `scripts/verify-citations.py`: 164 file:line citations, **130 confirmed**, 32 line-drifted (widget still in file, line moved), 2 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate.
+
 **Source:** `sources/gnome-connections/src/ui/` (15 .ui/.blp files)
 **Libs:** GTK+ 3.x + libhandy (Hdy)
 **Date:** 2026-06-16

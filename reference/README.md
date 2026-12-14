@@ -79,4 +79,10 @@ All 47 content pages from the official [GNOME Human Interface Guidelines](https:
 ## Icon Catalog
 | # | File | Topic |
 |---|------|-------|
-| 47 | [icons.md](icons.md) | **645 symbolic icons** by category |
+| 47 | [icons.md](icons.md) | **586 symbolic icons** by category |
+
+## Platform
+| File | Topic |
+|------|-------|
+| [versions.md](versions.md) | GNOME 51 / libadwaita 1.10 baseline; widget "since" versions; deprecations |
+| [blueprint.md](blueprint.md) | blueprint-compiler changes 0.12 → 0.22 |

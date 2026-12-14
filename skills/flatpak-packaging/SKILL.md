@@ -11,7 +11,7 @@ description: Package a GNOME app as a Flatpak — manifest for the GNOME runtime
 {
   "id": "org.example.MyApp",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "48",
+  "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
   "command": "myapp",
   "finish-args": [
@@ -29,7 +29,7 @@ description: Package a GNOME app as a Flatpak — manifest for the GNOME runtime
       "sources": [{
         "type": "git",
         "url": "https://gitlab.gnome.org/GNOME/blueprint-compiler.git",
-        "tag": "v0.18.0"
+        "tag": "v0.22.2"
       }]
     },
     {
@@ -61,7 +61,7 @@ Settings persist automatically (GSettings works in the sandbox via dconf portal)
 ## Build & run loop
 
 ```bash
-flatpak install -y flathub org.gnome.Platform//48 org.gnome.Sdk//48
+flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
 flatpak-builder --user --install --force-clean build-dir org.example.MyApp.json
 flatpak run org.example.MyApp
 # Poke inside the sandbox:

@@ -1,5 +1,7 @@
 # simple-scan GUI Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `a7b4126` (2026-12-04) with `scripts/verify-citations.py`: 96 file:line citations, **54 confirmed**, 36 line-drifted (widget still in file, line moved), 6 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. `reorder-pages-*.ui` and `drivers-dialog.ui` shrank; cited lines past end of file are stale.
+
 **Source:** `/var/home/james/dev/gnome-spec/sources/simple-scan/data/ui/`  
 **Files scanned:** 7 `.ui` files (GTK4 + libadwaita 1.0)
 

@@ -1,5 +1,7 @@
 # Epiphany (GNOME Web) GUI Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `6abc33b` (2026-12-08) with `scripts/verify-citations.py`: 260 file:line citations, **260 confirmed**, 0 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate.
+
 **Source:** `src/resources/gtk/*.blp` (37 files, Blueprint markup; no `.ui` files)
 **Framework:** GTK 4 + libadwaita 1 (exclusively Adw widgets, no raw Gtk widgets except standard Gtk base classes via Blueprint)
 

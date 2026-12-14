@@ -3,7 +3,7 @@
 **Build, audit, and improve GNOME apps with AI agents.**
 
 A skill library and reference corpus for GTK4/libadwaita development, compiled
-from the GNOME HIG (v47, all 47 pages mirrored) and source audits of 34 real
+from the GNOME HIG (all 47 pages mirrored; the HIG is unversioned, 7 changed pages re-mirrored 2026-12-14) and source audits of 34 real
 GNOME applications. Everything is plain markdown, structured for progressive
 disclosure: an agent reads a ~60-line router, then loads only the one or two
 files its task needs — small models never see the full corpus.
@@ -14,13 +14,14 @@ files its task needs — small models never see the full corpus.
 |-------|----------|
 | **Quickstart** | [QUICKSTART.md](QUICKSTART.md) — zero → app → deployed Flatpak; lanes for Python, Rust, C, GJS |
 | **Router** | [SKILL.md](SKILL.md) — task → file dispatch table + memorized defaults |
-| **22 skills** | [skills/](skills/) — self-contained how-tos: scaffold an app, preferences, adaptive layout, search, undo, a11y, Flatpak, [CI/CD](skills/github-actions-ci/SKILL.md), and the [hig-audit](skills/hig-audit/SKILL.md) audit→fix workflow |
-| **36 components** | [components/](components/) — one file per widget with Blueprint + XML + code; indexed in [COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md) |
-| **Design tokens** | [tokens/](tokens/) — spacing scale, typography classes, CSS classes, icon categories |
-| **Scripts** | [scripts/](scripts/) — `lint-app.sh` (automated HIG checks), `check-icons.sh` (validate icon names against the 645-icon catalog) |
-| **Reference** | [reference/hig/](reference/hig/) — all 47 HIG pages as markdown; [reference/icons.md](reference/icons.md) — 645 Adwaita symbolic icons |
-| **34 app audits** | [audits/](audits/) — how Settings, Files, Text Editor, Builder, Loupe, … actually build their UIs, with file:line citations |
-| **Master docs** | [GNOME-AGENT-GUIDE.md](GNOME-AGENT-GUIDE.md) (full spec), [COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md) (42 widgets), [INTENT-MAP.md](INTENT-MAP.md) (intent → app → code) |
+| **25 skills** | [skills/](skills/) — self-contained how-tos: scaffold an app, preferences, adaptive layout, search, undo, a11y, Flatpak, [CI/CD](skills/github-actions-ci/SKILL.md), and the [hig-audit](skills/hig-audit/SKILL.md) audit→fix workflow |
+| **47 components** | [components/](components/) — one file per widget (or small widget family) with Blueprint/XML + code, incl. [deprecated.md](components/deprecated.md); indexed in [COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md) |
+| **Design tokens** | [tokens/](tokens/) — spacing, typography, style classes, [colors/accents/CSS variables](tokens/colors.md), icon categories |
+| **Platform baseline** | [reference/versions.md](reference/versions.md) — GNOME 51 / libadwaita 1.10 / GTK 4.24; per-widget "since" versions and deprecations verified against libadwaita headers |
+| **Scripts** | [scripts/](scripts/) — `lint-app.sh` (HIG, deprecated widgets/classes, native-ness), `check-icons.sh` (icon names vs the 586-icon catalog), `counts.sh` (single source of truth for every number in these docs), `validate.py` (frontmatter + links), `verify-citations.py` (re-check audit file:line cites) |
+| **Reference** | [reference/hig/](reference/hig/) — all 47 HIG pages as markdown; [reference/icons.md](reference/icons.md) — 586 Adwaita symbolic icons |
+| **34 app audits** | [audits/](audits/) — how Settings, Files, Text Editor, Builder, Loupe, … actually build their UIs, with file:line citations (13 re-verified 2026-12-14 against upstream `main`; see each audit's banner) |
+| **Master docs** | [GNOME-AGENT-GUIDE.md](GNOME-AGENT-GUIDE.md) (full spec), [COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md) (widget index), [INTENT-MAP.md](INTENT-MAP.md) (intent → app → code) |
 
 ## Onboard your agent (easiest)
 
@@ -80,12 +81,24 @@ Agent context is expensive and small models drown in it. Rules this repo follows
   conditions) so harnesses can match without reading bodies.
 - Sub-agents get one category + one reference file, never the whole repo.
 
+## Numbers in these docs
+
+Every count above comes from `scripts/counts.sh`; CI runs `scripts/counts.sh --check`
+and fails when any doc quotes a different number. Change the tree, then fix the prose.
+
+## The desktop-spec family
+
+This repo is the reference implementation of an agent-first GUI spec per desktop.
+The sibling specs (KDE, Niri shells, Pantheon, COSMIC, Xfce) are planned and not yet
+published: see [FAMILY.md](FAMILY.md).
+
 ## Contributing an app audit
 
-1. Clone the app's source; find UI files: `find . -name '*.ui' -o -name '*.blp'`
+1. Clone the app's source (record the commit hash); find UI files: `find . -name '*.ui' -o -name '*.blp'`
 2. Write `audits/<app>.md` following [audits/TEMPLATE.md](audits/TEMPLATE.md)
 3. Integrate: new patterns → `INTENT-MAP.md`, new values →
    `GNOME-AGENT-GUIDE.md`, new widgets → `COMPONENT-LIBRARY.md`
+4. Run `scripts/verify-citations.py audits/<app>.md <clone>` and `scripts/counts.sh --check`
 
 Unaudited so far: most of GNOME Circle (~73 apps).
 

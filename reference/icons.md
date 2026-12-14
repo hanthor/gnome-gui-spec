@@ -1,7 +1,15 @@
 # GNOME Symbolic Icon Reference
 
-> **645 icons** from Adwaita icon theme.
-> All icons use `-symbolic` suffix for UI controls.
+> Icons from the Adwaita icon theme (scripts/counts.sh reports the exact number).
+> Re-verified 2026-12-14 against adwaita-icon-theme main (2026-11-12). Names removed because the theme has no such file:
+> info-symbolic (only bundled privately by gnome-software, data/icons/symbolic/info-symbolic.svg), input-pointing-stick-symbolic (only bundled privately by gnome-control-center,
+> panels/mouse/mouse.gresource.xml:20), sidebar-hide-symbolic (only referenced in gtk-demo; use sidebar-show-symbolic;
+> dialog-information-symbolic for status info). Added: folder-projects-symbolic, application-rss+xml-symbolic (check-icons.sh
+> cannot match the +).
+> **Exception, valid but not in the theme**: info-outline-symbolic is built into GTK itself (gtk/gtk/icons/info-outline-symbolic.svg,
+> gtk @ bc1e3d6) and used by Files, Settings, Calendar and Loupe, so it works in any GTK4 app; check-icons.sh whitelists it
+> (it is deliberately not in the counted list below). Other GTK-built-in names live in gtk/gtk/icons/ on gitlab.gnome.org.
+> All icons use -symbolic suffix for UI controls.
 
 ## Quick Reference: Most Common Icons
 
@@ -48,13 +56,10 @@
 ### UI Chrome
 - `open-menu-symbolic`
 - `sidebar-show-symbolic`
-- `sidebar-hide-symbolic`
 - `tab-new-symbolic`
 - `window-close-symbolic`
 - `window-new-symbolic`
 - `view-pin-symbolic`
-- `info-symbolic`
-- `info-outline-symbolic`
 - `dialog-information-symbolic`
 - `dialog-warning-symbolic`
 - `dialog-error-symbolic`
@@ -74,7 +79,6 @@
 - `input-touchpad-symbolic`
 - `input-keyboard-symbolic`
 - `input-tablet-symbolic`
-- `input-pointing-stick-symbolic`
 - `audio-volume-high-symbolic`
 - `audio-volume-medium-symbolic`
 - `audio-volume-low-symbolic`
@@ -93,6 +97,7 @@
 - `folder-music-symbolic`
 - `folder-pictures-symbolic`
 - `folder-videos-symbolic`
+- `folder-projects-symbolic`
 - `user-home-symbolic`
 - `user-desktop-symbolic`
 - `user-trash-symbolic`
@@ -100,7 +105,7 @@
 
 ## Full Icon Catalog by Category
 
-### Applications (17 icons)
+### Applications
 
 - `application-certificate-symbolic`
 - `application-exit-rtl-symbolic`
@@ -120,7 +125,7 @@
 - `applications-system-symbolic`
 - `applications-utilities-symbolic`
 
-### Audio (23 icons)
+### Audio
 
 - `audio-card-symbolic`
 - `audio-headphones-symbolic`
@@ -146,7 +151,7 @@
 - `audio-volume-overamplified-symbolic-rtl`
 - `audio-x-generic-symbolic`
 
-### Devices (62 icons)
+### Devices
 
 - `battery-action-symbolic`
 - `battery-caution-charging-symbolic`
@@ -211,7 +216,7 @@
 - `printer-symbolic`
 - `printer-warning-symbolic`
 
-### Documents (14 icons)
+### Documents
 
 - `document-edit-symbolic`
 - `document-new-symbolic`
@@ -228,7 +233,7 @@
 - `document-save-symbolic`
 - `document-send-symbolic`
 
-### Editing (16 icons)
+### Editing
 
 - `edit-clear-all-symbolic`
 - `edit-clear-rtl-symbolic`
@@ -247,12 +252,12 @@
 - `edit-undo-symbolic`
 - `edit-undo-symbolic-rtl`
 
-### Emblems (2 icons)
+### Emblems
 
 - `emblem-important-symbolic`
 - `emblem-system-symbolic`
 
-### Emoji (25 icons)
+### Emoji
 
 - `face-angel-symbolic`
 - `face-angry-symbolic`
@@ -280,7 +285,7 @@
 - `face-worried-symbolic`
 - `face-yawn-symbolic`
 
-### Folders (15 icons)
+### Folders
 
 - `folder-documents-symbolic`
 - `folder-download-symbolic`
@@ -298,7 +303,7 @@
 - `folder-videos-symbolic`
 - `folder-visiting-symbolic`
 
-### Formatting (20 icons)
+### Formatting
 
 - `format-indent-less-rtl-symbolic`
 - `format-indent-less-symbolic`
@@ -321,7 +326,7 @@
 - `format-text-strikethrough-symbolic`
 - `format-text-underline-symbolic`
 
-### Input Devices (6 icons)
+### Input Devices
 
 - `input-dialpad-symbolic`
 - `input-gaming-symbolic`
@@ -330,7 +335,7 @@
 - `input-tablet-symbolic`
 - `input-touchpad-symbolic`
 
-### Mail (19 icons)
+### Mail
 
 - `mail-attachment-symbolic`
 - `mail-forward-symbolic`
@@ -352,7 +357,7 @@
 - `mail-send-symbolic`
 - `mail-unread-symbolic`
 
-### Media (28 icons)
+### Media
 
 - `media-eject-symbolic`
 - `media-flash-symbolic`
@@ -383,7 +388,7 @@
 - `media-view-subtitles-symbolic`
 - `media-zip-symbolic`
 
-### Navigation (16 icons)
+### Navigation
 
 - `go-bottom-symbolic`
 - `go-down-symbolic`
@@ -402,7 +407,7 @@
 - `go-top-symbolic`
 - `go-up-symbolic`
 
-### Network (73 icons)
+### Network
 
 - `network-cellular-2g-symbolic`
 - `network-cellular-3g-symbolic`
@@ -478,7 +483,7 @@
 - `network-wireless-symbolic`
 - `network-workgroup-symbolic`
 
-### Objects (5 icons)
+### Objects
 
 - `object-flip-horizontal-symbolic`
 - `object-flip-vertical-symbolic`
@@ -486,7 +491,7 @@
 - `object-rotate-right-symbolic`
 - `object-select-symbolic`
 
-### Other (193 icons)
+### Other
 
 - `ac-adapter-symbolic`
 - `accessories-calculator-symbolic`
@@ -682,7 +687,7 @@
 - `zoom-original-symbolic`
 - `zoom-out-symbolic`
 
-### Status (16 icons)
+### Status
 
 - `checkbox-checked-symbolic`
 - `checkbox-mixed-symbolic`
@@ -701,7 +706,7 @@
 - `image-missing-symbolic`
 - `image-x-generic-symbolic`
 
-### System (15 icons)
+### System
 
 - `system-file-manager-symbolic`
 - `system-help-symbolic`
@@ -719,14 +724,14 @@
 - `system-switch-user-symbolic-rtl`
 - `system-users-symbolic`
 
-### Time (4 icons)
+### Time
 
 - `alarm-symbolic`
 - `appointment-missed-symbolic`
 - `appointment-new-symbolic`
 - `appointment-soon-symbolic`
 
-### UI Chrome (15 icons)
+### UI Chrome
 
 - `list-add-symbolic`
 - `list-drag-handle-symbolic`
@@ -744,7 +749,7 @@
 - `sidebar-show-symbolic`
 - `sidebar-show-symbolic-rtl`
 
-### User (14 icons)
+### User
 
 - `user-available-symbolic`
 - `user-away-symbolic`
@@ -761,7 +766,7 @@
 - `user-trash-full-symbolic`
 - `user-trash-symbolic`
 
-### View (34 icons)
+### View
 
 - `view-app-grid-symbolic`
 - `view-conceal-symbolic`
@@ -798,7 +803,7 @@
 - `view-wrapped-symbolic`
 - `view-wrapped-symbolic-rtl`
 
-### Weather (13 icons)
+### Weather
 
 - `weather-clear-night-symbolic`
 - `weather-clear-symbolic`

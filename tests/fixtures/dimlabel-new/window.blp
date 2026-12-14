@@ -1,0 +1,7 @@
+using Gtk 4.0;
+
+// Deliberately wrong for this target: meson.build requires libadwaita 1.7 or newer, so use dimmed
+Gtk.Label {
+  label: _("Secondary");
+  styles ["dim-label"]
+}

@@ -1,0 +1,7 @@
+using Gtk 4.0;
+
+// Deliberately wrong for this target: Flatpak runtime-version 48 is libadwaita 1.7, so use dimmed
+Gtk.Label {
+  label: _("Secondary");
+  styles ["dim-label"]
+}

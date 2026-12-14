@@ -1,7 +1,7 @@
 # Design Tokens: Spacing
 
 ## Spacing Scale
-Values extracted from 12 GNOME Core apps.
+Values extracted from 12 GNOME Core apps. Re-measured 2026-12 on ten current core apps ([core-app-conventions.md](../reference/core-app-conventions.md)): 12 is the dominant margin (7 apps), 6 the inner spacing, 18 grid/popover/outer, 24 section gap; off-scale 3/4/8/9/10/14/16/26/32 also occur, so treat the scale as the default, not a hard rule.
 
 | Value | Where | Priority |
 |-------|-------|----------|

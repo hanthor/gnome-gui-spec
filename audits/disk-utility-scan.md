@@ -1,5 +1,7 @@
 # GNOME Disk Utility — GUI Widget & Pattern Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `500db77` (2026-10-06) with `scripts/verify-citations.py`: 275 file:line citations, **273 confirmed**, 2 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. Checked against a checkout dated 2026-10-06 (latest upstream commit at refresh time).
+
 **Source:** `/var/home/james/dev/gnome-spec/sources/gnome-disk-utility`  
 **Scanned:** 26 `.blp` files (Blueprint) + 2 `.ui` files (GtkBuilder XML)  
 **Date:** 2026-06-16

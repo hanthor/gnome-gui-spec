@@ -30,7 +30,7 @@ GtkBox (vertical)
   <property name="spacing">18</property>
   <object class="GtkImage" id="icon">
     <property name="pixel_size">96</property>
-    <style><class name="dim-label"/></style>
+    <style><class name="dimmed"/></style>
   </object>
   <object class="GtkLabel" id="title">
     <property name="justify">center</property>

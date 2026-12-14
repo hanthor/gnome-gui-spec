@@ -2,7 +2,7 @@
 
 ```xml
 <object class="GtkMenuButton">
-  <property name="icon-name">info-symbolic</property>
+  <property name="icon-name">info-outline-symbolic</property>
   <property name="popover">
     <object class="GtkPopover">
       <property name="child">

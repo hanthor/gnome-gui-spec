@@ -1,7 +1,7 @@
 # Design Tokens: Typography
 
 ## Font
-- **Adwaita Sans** (Inter variant) — system default
+- **Adwaita Sans** (Inter variant) — system default (replaced Cantarell; HIG updated 2025)
 - **Adwaita Mono** — for code/terminal
 - **Never hard-code font sizes** — use CSS classes
 
@@ -10,8 +10,6 @@
 | CSS Class | Weight | Size | Use |
 |-----------|--------|------|-----|
 | `body` | Regular | Default | Control labels, descriptive text |
-| `title` | Bold | Large | Primary window titles, row titles |
-| `subtitle` | Regular | Medium | Secondary heading text |
 | `heading` | Bold | Medium | UI headings, group titles |
 | `caption` | Regular | Small | Sub-text, file sizes, dates |
 | `caption-heading` | Bold | Small | Column headers |
@@ -19,10 +17,12 @@
 | `title-2` | Bold | Large | Category/section titles |
 | `title-3` | Semibold | Medium | Sub-headings |
 | `title-4` | Medium | Small | Small headings |
-| `large-title` | Extra Large | Extra Large | Greeter/welcome (rare, needs whitespace) |
 | `monospace` | Regular | Default (mono) | Code, terminal, calculator digits |
 | `numeric` | Regular | Default (tabular) | Clock digits, aligned numbers |
-| `dim-label` | Regular | Default (muted) | Secondary info, descriptions |
+| `dimmed` | Regular | Default (muted) | Secondary info, descriptions (libadwaita 1.7+; replaces deprecated `dim-label`) |
+| `document` | Regular | Document font | Long-form content (libadwaita 1.8+) |
+
+`large-title` is deprecated (1.2): use `title-1`. `title`/`subtitle` are not libadwaita label classes (row/header titles are styled by their widgets); see [style-classes.md](style-classes.md).
 
 ## When to Use `title-1`
 Only for display headings with **lots of whitespace**:

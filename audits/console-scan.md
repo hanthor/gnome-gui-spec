@@ -1,5 +1,7 @@
 # GNOME Console — GUI Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `cc9628b` (2026-12-03) with `scripts/verify-citations.py`: 93 file:line citations, **68 confirmed**, 25 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate.
+
 **Source:** `sources/console` (KGX — GNOME Terminal)
 **Scanned:** 15 `.ui` files (0 `.blp` files)
 

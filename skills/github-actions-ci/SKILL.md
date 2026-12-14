@@ -11,8 +11,10 @@ Patterns distilled from a production suite
 
 ## 1. Build + test on every push (`ci.yml`)
 
-Ubuntu 24.04 has GTK 4.14 + libadwaita 1.5 in apt — no container needed for
-compile/unit tests.
+Ubuntu 24.04 ships libadwaita 1.5 in apt (Launchpad: `noble 1.5.0`). That is enough
+for unit tests of non-UI logic, but **not** for code using `AdwBottomSheet`, `AdwToggleGroup`,
+`AdwShortcutsDialog`, `AdwSidebar` (1.6/1.7/1.8/1.9): build those inside the
+`ghcr.io/flathub-infra/flatpak-github-actions:gnome-51` container (section 3) instead.
 
 ```yaml
 name: CI
@@ -60,7 +62,7 @@ jobs:
   flatpak:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-48
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
       - uses: actions/checkout@v4

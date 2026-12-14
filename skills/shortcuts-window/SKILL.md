@@ -8,7 +8,9 @@ description: Add a Keyboard Shortcuts help window (Ctrl+question) listing all ap
 The "Keyboard Shortcuts" item in the primary menu (accelerator
 `Ctrl+?` / `<primary>question`) opens a searchable shortcuts overview.
 
-## libadwaita ≥ 1.6: AdwShortcutsDialog (preferred)
+## libadwaita ≥ 1.8: AdwShortcutsDialog (preferred)
+
+Save as `shortcuts-dialog.ui` (Blueprint-compiled) in the app's resource base path, widget ID `shortcuts_dialog`.
 
 ```
 using Gtk 4.0;
@@ -29,10 +31,14 @@ Adw.ShortcutsDialog shortcuts_dialog {
 }
 ```
 
-Older libadwaita: use `Gtk.ShortcutsWindow` (same structure with
-`GtkShortcutsSection`/`Group`/`Shortcut`; note it is deprecated in GTK 4.18+).
+**Zero wiring:** `AdwApplication` (1.8+) detects that resource and creates the `app.shortcuts`
+action plus the Ctrl+? accelerator itself. Just add a "Keyboard Shortcuts" entry to the primary
+menu with `action: "app.shortcuts"`. API details: [components/shortcuts-dialog.md](../../components/shortcuts-dialog.md).
 
-## Wiring
+Older libadwaita (< 1.8): use `Gtk.ShortcutsWindow` (same structure with
+`GtkShortcutsSection`/`Group`/`Shortcut`; deprecated in GTK 4.18+) and wire manually:
+
+## Manual wiring (libadwaita < 1.8, or non-default resource path)
 
 ```python
 self.create_action('shortcuts', self._on_shortcuts, ['<primary>question'])

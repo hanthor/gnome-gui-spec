@@ -1,5 +1,7 @@
 # Dconf Editor — UI Scan Report
 
+> **Re-verified 2026-12-14** against upstream `main` @ `7be5aff` (2026-12-04) with `scripts/verify-citations.py`: 102 file:line citations, **70 confirmed**, 31 line-drifted (widget still in file, line moved), 1 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate.
+
 **Repo:** `sources/dconf-editor`  
 **Date:** 2025-06-17  
 **Scan scope:** All `.ui`, `.blp`, `.xml` GUI-definition files recursively under `editor/`

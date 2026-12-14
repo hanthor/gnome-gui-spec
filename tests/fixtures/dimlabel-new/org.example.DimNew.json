@@ -1,0 +1,6 @@
+{
+  "id": "org.example.DimNew",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "47",
+  "finish-args": ["--share=ipc", "--socket=wayland", "--socket=fallback-x11", "--device=dri"]
+}

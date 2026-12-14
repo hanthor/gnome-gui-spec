@@ -1,0 +1,21 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.ApplicationWindow {
+  width-request: 360;
+  content: Adw.ToolbarView {
+    [top] Adw.HeaderBar {}
+    content: Adw.StatusPage {
+      title: _("Nothing Here Yet…");
+      icon-name: "document-open-symbolic";
+    };
+  };
+}
+
+Adw.AlertDialog confirm {
+  heading: _("Delete Project?");
+  responses [
+    cancel: _("_Cancel"),
+    delete: _("_Delete") destructive,
+  ]
+}

@@ -1,5 +1,7 @@
 # Papers GUI Audit — Widget Usage, Patterns & Best Examples
 
+> **Re-verified 2026-12-14** against upstream `main` @ `ba7f0fa` (2026-12-10) with `scripts/verify-citations.py`: 219 file:line citations, **211 confirmed**, 0 line-drifted (widget still in file, line moved), 8 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. Some citations to `pps-window.blp` and `pps-annotation-properties-dialog.blp` now exceed the file length; those files shrank.
+
 Scanned: **26 .blp files** in `sources/papers/` (Blueprint markup for GTK 4 / libadwaita 1).
 
 ---

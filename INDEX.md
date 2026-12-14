@@ -4,15 +4,15 @@
 > points to. This index is the complete human-browsable catalog.
 
 ## Master Reference
-- **[GNOME-AGENT-GUIDE.md](GNOME-AGENT-GUIDE.md)** — Complete 12-section specification (HIG v47 + 34 app audits)
-- **[COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md)** — 42-component catalog with Blueprint/XML examples
-- **[INTENT-MAP.md](INTENT-MAP.md)** — Intent → pattern → code example lookup (34 apps)
+- **[GNOME-AGENT-GUIDE.md](GNOME-AGENT-GUIDE.md)** — Complete 12-section specification (HIG snapshot + 34 app audits; platform baseline in [reference/versions.md](reference/versions.md))
+- **[COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md)** — component catalog (47 files) with Blueprint/XML examples
+- **[INTENT-MAP.md](INTENT-MAP.md)** — Intent → pattern → code example lookup (34 audited apps)
 
 ## Onboarding & Quickstart
 - **[ONBOARD.md](ONBOARD.md)** — point any agent at this file; it installs and learns the library itself
 - **[QUICKSTART.md](QUICKSTART.md)** — zero → app → Flatpak, with lanes for Python, Rust, C, GJS
 
-## Skills (22)
+## Skills (25)
 
 ### Workflow
 | Folder | What it does |
@@ -22,6 +22,9 @@
 | [hig-audit](skills/hig-audit/SKILL.md) | 12-category HIG compliance audit → fix loop |
 | [flatpak-packaging](skills/flatpak-packaging/SKILL.md) | Flatpak manifest, sandbox permissions, Flathub submission |
 | [github-actions-ci](skills/github-actions-ci/SKILL.md) | CI, Flatpak release automation, Xvfb GUI smoke tests |
+| [native-ness](skills/native-ness/SKILL.md) | What makes an app feel native on GNOME vs a port; fixes per tell |
+| [look-and-feel](skills/look-and-feel/SKILL.md) | Match the core apps' measured house style; checklist |
+| [portals-sandbox](skills/portals-sandbox/SKILL.md) | XDG portals via GTK/GLib APIs, minimal Flatpak finish-args, sandbox debugging |
 
 ### Patterns
 | Folder | What it teaches |
@@ -47,10 +50,13 @@
 ## Scripts
 | Script | What it checks |
 |--------|----------------|
-| [scripts/lint-app.sh](scripts/lint-app.sh) | Blueprint syntax, schemas, deprecated widgets, hardcoded colors, ellipsis, icons |
-| [scripts/check-icons.sh](scripts/check-icons.sh) | Every `-symbolic` icon name against the 645-icon Adwaita catalog, with suggestions |
+| [scripts/lint-app.sh](scripts/lint-app.sh) | Blueprint syntax, schemas, deprecated widgets + style classes, native-ness smells, hardcoded colors, ellipsis, icons |
+| [scripts/check-icons.sh](scripts/check-icons.sh) | Every `-symbolic` icon name against the 586-icon Adwaita catalog, with suggestions |
+| [scripts/counts.sh](scripts/counts.sh) | Single source of truth for counts quoted in docs; `--check` fails CI on drift |
+| [scripts/validate.py](scripts/validate.py) | Skill frontmatter, internal links/anchors, path references |
+| [scripts/verify-citations.py](scripts/verify-citations.py) | Re-check an audit's file:line citations against a fresh clone |
 
-## Components (36 widget files)
+## Components (47 files)
 One file per widget with Blueprint + XML + code examples in
 [components/](components/), indexed by category in
 [COMPONENT-LIBRARY.md](COMPONENT-LIBRARY.md).
@@ -61,15 +67,20 @@ One file per widget with Blueprint + XML + code examples in
 | [tokens/spacing.md](tokens/spacing.md) | Margin, padding, spacing scale |
 | [tokens/sizing.md](tokens/sizing.md) | Window sizing, sidebar widths, breakpoints |
 | [tokens/typography.md](tokens/typography.md) | Font classes, capitalization rules |
-| [tokens/style-classes.md](tokens/style-classes.md) | CSS class reference + compound patterns |
+| [tokens/style-classes.md](tokens/style-classes.md) | CSS class reference, deprecations, compound patterns |
+| [tokens/colors.md](tokens/colors.md) | Accent colors, named colors as CSS variables |
 | [tokens/icons.md](tokens/icons.md) | Symbolic icon reference by category |
 
 ## Reference
 - [reference/app-architecture.md](reference/app-architecture.md) — window structure, navigation choice, adaptive strategy, project layout
 - [reference/app-templates.md](reference/app-templates.md) · [reference/layout-recipes.md](reference/layout-recipes.md) — skeleton widget trees
 - [reference/anti-patterns.md](reference/anti-patterns.md) — anti-patterns + build checklist
+- [reference/versions.md](reference/versions.md) — GNOME 51 / libadwaita 1.10 baseline, since-versions, deprecations
+- [reference/core-app-conventions.md](reference/core-app-conventions.md) — measured house style of ten core apps + HIG-vs-practice table; per-app pages in [reference/core-apps/](reference/core-apps/)
+- [reference/open-questions.md](reference/open-questions.md) — resolved / still-unknown verification items
+- [reference/blueprint.md](reference/blueprint.md) — blueprint-compiler changes
 - [reference/hig/](reference/hig/) — all **47 GNOME HIG pages** as markdown
-- [reference/icons.md](reference/icons.md) — **645 Adwaita symbolic icons**
+- [reference/icons.md](reference/icons.md) — **586 Adwaita symbolic icons**
 
 ## App Audits (34)
 Pattern-harvest audits of GNOME Core apps + dev tools in [audits/](audits/).

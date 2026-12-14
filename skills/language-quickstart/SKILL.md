@@ -22,7 +22,7 @@ python = import('python')
 py = python.find_installation('python3')
 
 dependency('gtk4', version: '>= 4.12')
-dependency('libadwaita-1', version: '>= 1.4')
+dependency('libadwaita-1', version: '>= 1.5')
 
 subdir('data')
 subdir('src')
@@ -91,7 +91,7 @@ if __name__ == '__main__':
 ```yaml
 id: org.example.MyApp
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: myapp
 modules:
@@ -195,7 +195,7 @@ mod imp {
 {
   "id": "org.example.MyApp",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "47",
+  "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
   "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
   "command": "myapp",
@@ -238,7 +238,7 @@ i18n = import('i18n')
 gnome = import('gnome')
 
 gtk_dep = dependency('gtk4', version: '>= 4.12')
-adw_dep = dependency('libadwaita-1', version: '>= 1.4')
+adw_dep = dependency('libadwaita-1', version: '>= 1.5')
 
 subdir('data')
 subdir('src')
@@ -319,7 +319,7 @@ MyWindow *my_window_new(AdwApplication *app) {
 ```yaml
 id: org.example.MyApp
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: myapp
 modules:
@@ -345,7 +345,7 @@ i18n = import('i18n')
 gnome = import('gnome')
 
 gtk_dep = dependency('gtk4', version: '>= 4.12')
-adw_dep = dependency('libadwaita-1', version: '>= 1.4')
+adw_dep = dependency('libadwaita-1', version: '>= 1.5')
 
 subdir('data')
 subdir('src')
@@ -405,7 +405,7 @@ public class MyWindow : Adw.ApplicationWindow {
 ```yaml
 id: org.example.MyApp
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: myapp
 modules:
@@ -430,7 +430,7 @@ project('myapp', version: '0.1.0', meson_version: '>= 1.0.0')
 i18n = import('i18n')
 gnome = import('gnome')
 dependency('gtk4', version: '>= 4.12')
-dependency('libadwaita-1', version: '>= 1.4')
+dependency('libadwaita-1', version: '>= 1.5')
 subdir('data')
 subdir('src')
 subdir('po')
@@ -479,7 +479,7 @@ export default function main(argv) {
 ```yaml
 id: org.example.MyApp
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: myapp
 modules:
@@ -514,7 +514,7 @@ modules:
 | Package | flatpak build dep | distro package |
 |---------|-------------------|----------------|
 | GTK 4 | `gtk4-devel` ≥ 4.12 | `libgtk-4-dev` |
-| libadwaita | `libadwaita-devel` ≥ 1.4 | `libadwaita-1-dev` |
+| libadwaita | `libadwaita-devel` ≥ 1.5 | `libadwaita-1-dev` |
 | Blueprint | `blueprint-compiler` | `blueprint-compiler` |
 | AppStream | `appstream` | `appstream` |
 | desktop-file-utils | `desktop-file-utils` | `desktop-file-utils` |
