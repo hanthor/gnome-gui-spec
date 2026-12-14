@@ -1,5 +1,7 @@
 # GNOME Font Viewer — GUI Widget Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `3f83f40` (2026-11-30) with `scripts/verify-citations.py`: 40 file:line citations, **33 confirmed**, 7 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate.
+
 **Source:** `sources/gnome-font-viewer/src/font-view-window.ui` (only .blp/.ui file)
 
 ---

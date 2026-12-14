@@ -1,5 +1,7 @@
 # GNOME Characters — GUI Widget Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `173b822` (2026-12-03) with `scripts/verify-citations.py`: 63 file:line citations, **61 confirmed**, 2 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate.
+
 **Source:** `sources/gnome-characters/data/` (4 UI files, 495 lines total, GtkBuilder XML `.ui` format)
 
 ---

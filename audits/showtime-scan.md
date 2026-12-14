@@ -1,5 +1,7 @@
 # Showtime GUI Audit — .blp Template Scan
 
+> **Re-verified 2026-12-14** against upstream `main` @ `562edc8` (2026-07-27) with `scripts/verify-citations.py`: 70 file:line citations, **70 confirmed**, 0 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. Checked against a checkout dated 2026-07-27 (latest upstream commit at refresh time).
+
 **Source:** `sources/showtime/showtime/gtk/` (4 `.blp` files, Blueprint markup for GTK 4 + Adw 1)
 
 ---

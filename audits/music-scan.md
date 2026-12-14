@@ -1,5 +1,7 @@
 # GNOME Music GUI Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `821faed` (2026-12-09) with `scripts/verify-citations.py`: 188 file:line citations, **159 confirmed**, 17 line-drifted (widget still in file, line moved), 12 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. GNOME Music has since been ported from `.ui` to Blueprint (`.blp`): cited `.ui` names now resolve to `.blp` files, so all line numbers refer to the earlier revision and the widget trees may have changed. Treat this audit as historical.
+
 **Source:** `sources/gnome-music/data/ui/` (33 .ui files, no .blp)
 **Framework:** GTK 4 + libadwaita (Adw)
 

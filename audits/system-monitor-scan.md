@@ -1,5 +1,7 @@
 # GNOME System Monitor — GUI Widget & Pattern Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `d464bed` (2026-12-10) with `scripts/verify-citations.py`: 236 file:line citations, **164 confirmed**, 72 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. Roughly 30% of line numbers have drifted; class names are still present in the cited files.
+
 **Source:** `sources/gnome-system-monitor/data/` (11 `.ui` files, 0 `.blp` files)
 **Libraries:** GTK 4.0 + libadwaita 1.0
 

@@ -1,5 +1,7 @@
 # GNOME Contacts — GUI Widget Audit
 
+> **Re-verified 2026-12-14** against upstream `main` @ `e4ea76b` (2026-12-11) with `scripts/verify-citations.py`: 108 file:line citations, **108 confirmed**, 0 line-drifted (widget still in file, line moved), 0 stale (widget gone, file missing, or line past end of file). Line numbers are as of the original audit; treat drifted ones as approximate. Cited short names (`main-window.blp`) now live at `data/ui/contacts-*.blp`; contents and line numbers still match.
+
 **Source:** `sources/gnome-contacts/data/ui/` (13 `.blp` files)
 
 ---
