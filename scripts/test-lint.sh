@@ -60,6 +60,19 @@ fails colors-bad "$LINT" "$FX/colors-bad"
 has colors-bad 'app.py:3.*#ffffff'; has colors-bad 'app.js:1.*#3584e4'; has colors-bad '@named_color is the older spelling'
 clean colors-good "$LINT" "$FX/colors-good"; hasnt colors-good 'older spelling'
 
+# --- S4: modal Adw.Window / Gtk.Window as a dialog, gated on the libadwaita floor ---
+fails dialogs-bad "$LINT" "$FX/dialogs-bad"
+has dialogs-bad 'dialog.blp:5: template .ExampleConfirm: Adw.Window \{ modal: true'; has dialogs-bad 'about.py:5:class ExampleOutput\(Adw.Window\)'
+has dialogs-bad 'use AdwDialog'
+clean dialogs-good "$LINT" "$FX/dialogs-good"
+clean dialogs-old "$LINT" "$FX/dialogs-old"; has dialogs-old 'warning: dialog-like windows; AdwDialog needs libadwaita 1.5'
+
+# --- S7: ScrolledWindow around AdwPreferencesPage, hidden duplicate relays (note), empty gschema ---
+fails structure-bad "$LINT" "$FX/structure-bad"
+has structure-bad 'page.blp:5: ScrolledWindow .*PreferencesPage'; has structure-bad 'btn_next is an always-hidden Button in 3 files'
+has structure-bad 'empty gschema'
+clean structure-good "$LINT" "$FX/structure-good"; hasnt structure-good 'always-hidden|empty gschema'
+
 # --- S2: icons ---
 clean icons-good "$ICONS" "$FX/icons-good"; has icons-good 'OK: all 2 symbolic'
 fails icons-bad "$ICONS" "$FX/icons-bad"

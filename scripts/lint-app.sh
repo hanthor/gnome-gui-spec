@@ -56,7 +56,7 @@ if [ "$default_excludes" = 1 ]; then
   if [ -d frontends ]; then
     for d in frontends/*/; do
       d="${d%/}"; [ -d "$d" ] || continue
-      if ! grep -rqE 'libadwaita|\bAdw[.A-Z:]|adw::|using Gtk 4' "$d" --exclude-dir=build --exclude-dir=_build --exclude-dir=.git --exclude-dir=target 2>/dev/null; then
+      if ! grep -rqE 'libadwaita|\bAdw[.A-Z:]|adw::|using Gtk 4' "$d" --include='*.blp' --include='*.ui' --include='*.py' --include='*.rs' --include='*.c' --include='*.vala' --include='*.js' --include='*.ts' --include='meson.build' --include='Cargo.toml' --exclude-dir=build --exclude-dir=_build --exclude-dir=.git --exclude-dir=target 2>/dev/null; then
         excl_paths+=("$d"); skipped_notes+=("$d (no libadwaita: another toolkit's frontend)")
       fi
     done
@@ -74,6 +74,8 @@ find . \( "${prune[@]}" -false \) -prune -o -type f -print0 > "$ALLF" 2>/dev/nul
 G() { local ext=$1; shift; grep -zE "\.($ext)\$" "$ALLF" | xargs -0 -r grep -H "$@" 2>/dev/null; }
 # files_re <regex>: scanned file names (one per line) matching a regex on the path
 files_re() { tr '\0' '\n' < "$ALLF" | grep -E "$1" || true; }
+# awk_files <path-regex> <awk args...>: run awk over the scanned files whose path matches
+awk_files() { local re=$1; shift; files_re "$re" | tr '\n' '\0' | xargs -0 -r awk "$@"; }
 SRC_EXT='blp|ui|py|rs|c|h|vala|js|ts|xml|css'
 CODE_EXT='py|rs|c|h|vala|js|ts'
 
@@ -188,6 +190,11 @@ if [ -n "$schemas" ]; then
       finding "$schema: non-kebab-case key(s): $(echo "$bad_keys" | tr '\n' ' ')"
       schema_ok=0
     fi
+    # a schema with no key, enum, flags or override defines nothing: dead file (or a stub to fill in)
+    if ! grep -qE '<(key|enum|flags|override)[ >]' "$schema"; then
+      finding "$schema: empty gschema (declares no keys): remove it, or add the settings it is for (skills/gsettings-backend)"
+      schema_ok=0
+    fi
     if command -v glib-compile-schemas >/dev/null 2>&1; then
       dir=$(mktemp -d); cp "$schema" "$dir/"
       if ! glib-compile-schemas --strict --dry-run "$dir" >/dev/null 2>&1; then
@@ -246,6 +253,57 @@ while IFS='@' read -r name snake repl; do
   fi
 done <<< "$deprecated_table"
 if [ "$dep_found" = 0 ]; then echo "  ok"; fi
+
+section "Modal windows used as dialogs (AdwDialog)"
+# Adw.Window / Gtk.Window that is modal or has a transient-for parent is a dialog in all but name. AdwDialog (libadwaita 1.5)
+# adds the bottom-sheet adaptivity, Esc to close and focus trap. Parentless top-level windows (a gate/splash window) are fine.
+dlg_hits=$(
+  { awk_files '\.blp$' '
+      /(Adw|Gtk)\.Window[[:space:]]*[A-Za-z_]*[[:space:]]*\{|:[[:space:]]*(Adw|Gtk)\.Window[[:space:]]*\{/ && !/ApplicationWindow/ {n=FNR; decl=$0; file=FILENAME}
+      n>0 && FILENAME==file && FNR<=n+15 && /modal:[[:space:]]*true|transient-for:/ {sub(/^[[:space:]]+/,"",decl); m=$0; sub(/^[[:space:]]+/,"",m); print FILENAME ":" n ": " decl " " m; n=0}
+      FNR==1 {n=0}' | sed 's/[[:space:]]\{2,\}/ /g'
+    awk_files '\.ui$' '
+      /<template class="[^"]*" parent="(AdwWindow|GtkWindow)"|<object class="(AdwWindow|GtkWindow)"/ {n=FNR; decl=$0; file=FILENAME}
+      n>0 && FILENAME==file && FNR<=n+15 && /name="(modal|transient-for)"/ && !/>(False|0|false)</ {sub(/^[[:space:]]+/,"",decl); print FILENAME ":" n ": " decl; n=0}
+      FNR==1 {n=0}'
+    # Python / JS / Vala / Rust: a window subclass or instance with modal=True / set_modal(True) / transient_for in the same file
+    files_re '\.(py|js|ts|vala|rs)$' | while IFS= read -r f; do
+      if grep -qE 'set_modal\((True|true)\)|modal[[:space:]]*[=:][[:space:]]*(True|true)|set_transient_for|transient_for[[:space:]]*=|transient-for' "$f"; then
+        grep -nE 'class [A-Za-z_]+\((Adw|Gtk)\.Window[,)]|(Adw|Gtk)\.Window\(|extends (Adw|Gtk)\.Window|adw::Window|\bAdw\.Window\b' "$f" | grep -v ApplicationWindow | sed "s|^|$f:|" | head -3
+      fi
+    done
+  } | sort -u || true)
+if [ -n "$dlg_hits" ]; then
+  if [ "$adw_minor" -ge 5 ]; then
+    report_hits "$dlg_hits" "modal/transient Adw.Window or Gtk.Window used as a dialog: use AdwDialog (or AdwAlertDialog for a short question), present(parent). Needs libadwaita 1.5; the app targets 1.$adw_minor$([ "$adw_assumed" = 1 ] && echo ' (assumed)'). components/dialog.md" 15
+  else
+    echo "$dlg_hits" | head -15 | sed 's/^/  ! /'
+    echo "      → warning: dialog-like windows; AdwDialog needs libadwaita 1.5 and the app's floor is 1.$adw_minor, so not a finding"
+  fi
+else
+  echo "  ok"
+fi
+
+section "Structure smells"
+# ScrolledWindow directly around AdwPreferencesPage: the page scrolls itself, so this nests two scrollers
+sw_hits=$(awk_files '\.(blp|ui|py|js|ts|vala|rs)$' '
+    FNR==1 {n=0}
+    /ScrolledWindow/ && !/^[[:space:]]*(#|\/\/)/ {n=FNR; where=$0}
+    n>0 && FNR>n && FNR<=n+8 && /PreferencesPage[^A-Za-z_]|PreferencesPage$/ && !/^[[:space:]]*(#|\/\/)/ {sub(/^[[:space:]]+/,"",where); print FILENAME ":" n ": " where " > ... PreferencesPage (line " FNR ")"; n=0}' || true)
+report_hits "$sw_hits" "AdwPreferencesPage already scrolls: drop the ScrolledWindow (components/preferences-page.md, reference/anti-patterns.md)" 15
+# Hidden duplicate relays (heuristic, note only): the same id declared as an always-hidden Button in several files
+relay=$(awk_files '\.(blp|ui)$' '
+    FNR==1 {n=0}
+    /^[[:space:]]*(\[[a-z]+\][[:space:]]*)?(Gtk\.)?Button [A-Za-z_][A-Za-z0-9_]*[[:space:]]*\{/ {n=FNR; id=$0; sub(/^.*Button /,"",id); sub(/[[:space:]]*\{.*/,"",id)}
+    /<object class="GtkButton" id="[^"]+"/ {n=FNR; id=$0; sub(/^.*id="/,"",id); sub(/".*/,"",id)}
+    n>0 && FNR<=n+6 && (/visible:[[:space:]]*false/ || /name="visible">(False|false|0)</) {print id "\t" FILENAME ":" FNR; n=0}' \
+  | sort | awk -F'\t' '{c[$1]++; w[$1]=w[$1] " " $2} END {for (i in c) if (c[i]>=3) print i " is an always-hidden Button in " c[i] " files:" w[i]}' || true)
+if [ -n "$relay" ]; then
+  echo "$relay" | head -5 | sed 's/^/  ! /'
+  echo "      → note (heuristic): hidden duplicate buttons mirrored by code are a relay; keep the one visible action in the header/page and expose a signal or property instead (skills/wizard-assistant). Not a finding"
+else
+  echo "  ok"
+fi
 
 section "Deprecated style classes and autoloaded CSS"
 hits=$(G "$SRC_EXT" -nE '\.(large-title|app-notification)\b|"(large-title|app-notification)"|styles \[[^]]*"large-title"' | head -15 || true)

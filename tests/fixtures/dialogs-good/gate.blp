@@ -1,0 +1,9 @@
+using Gtk 4.0;
+using Adw 1;
+
+// A parentless top-level gate window (no modal, no transient-for): stays an Adw.Window
+template $ExampleGate: Adw.Window {
+  default-width: 800;
+  default-height: 600;
+  deletable: false;
+}
