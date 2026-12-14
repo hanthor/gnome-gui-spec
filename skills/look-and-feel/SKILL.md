@@ -1,6 +1,6 @@
 ---
 name: gnome-look-and-feel
-description: Make a new GNOME app indistinguishable in style from the core apps (Settings, Files, Text Editor, Calendar, Console, Loupe, Software, Contacts, Clocks, Calculator): measured window sizes, breakpoints, spacing, type classes, icons, menus, dialogs, empty states, with a final checklist. Use when building or restyling an app and asked to match GNOME's own apps, when a UI "looks off" next to Files or Settings, or before polishing a release.
+description: "Make a new GNOME app indistinguishable in style from the core apps (Settings, Files, Text Editor, Calendar, Console, Loupe, Software, Contacts, Clocks, Calculator): measured window sizes, breakpoints, spacing, type classes, icons, menus, dialogs, empty states, with a final checklist. Use when building or restyling an app and asked to match GNOME's own apps, when a UI \"looks off\" next to Files or Settings, or before polishing a release."
 ---
 
 # Skill: Look and Feel of the GNOME Core Apps
