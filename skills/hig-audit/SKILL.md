@@ -60,12 +60,18 @@ patterns, and the one reference file — not this whole repo).
   (run `scripts/check-icons.sh`).
 - **Shortcuts**: missing standard accelerators (Ctrl+Q quit, Ctrl+comma
   preferences, Ctrl+N/O/S/W/F where applicable); conflicts.
-- **Dialogs**: `GtkDialog`/`GtkMessageDialog`/`AdwMessageDialog` instead of `AdwDialog`/
+- **Dialogs**: modal or transient `Adw.Window`/`Gtk.Window` used as a dialog (lint flags it from libadwaita 1.5; parentless gate windows are fine); `GtkDialog`/`GtkMessageDialog`/`AdwMessageDialog` instead of `AdwDialog`/
   `AdwAlertDialog` (full deprecated list: `components/deprecated.md`; `lint-app.sh` flags them); destructive response not styled `destructive`; wrong
   response order (Cancel first, affirmative last).
 - **Color**: hard-coded hex/rgb where a CSS variable (`var(--accent-bg-color)`,
   `var(--error-color)`, …, see `tokens/colors.md`) or style class exists; deprecated
   `.dim-label` (use `.dimmed` when the app targets libadwaita 1.7+; `lint-app.sh` warns, and fails only at 1.7+).
+  **Deciding the floor**: an explicit `dependency('libadwaita-1', version: '>= 1.N')` or Cargo `v1_N` feature wins; for an
+  app shipped only as a Flatpak the runtime sets it (GNOME 48 = 1.7, 49 = 1.8, 50 = 1.9, 51 = 1.10; the app's own manifest, not a
+  sibling frontend's); an app that also runs natively (live ISO, distro package) keeps the lower native floor. With nothing
+  declared, assume the newest stable and say so in the report (lint-app.sh prints "floor ASSUMED").
+  In a monorepo lint the app's directory, or pass `--exclude frontends/<other>`; by default sibling frontends without
+  libadwaita, `tests/`, vendored trees and git submodules are skipped, and the Scope section lists what was.
 - **Native-ness / sandbox**: forced themes, tray icons, shelling out to `xdg-open`,
   broad Flatpak `finish-args` (`skills/native-ness/SKILL.md`, `skills/portals-sandbox/SKILL.md`).
 - **i18n**: user-visible strings not wrapped in `_()` / marked translatable.

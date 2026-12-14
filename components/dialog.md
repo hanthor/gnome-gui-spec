@@ -40,3 +40,5 @@ Methods: `present(parent)`, `close()` (respects `can-close`), `force_close()`. S
 Rules: use `AdwAlertDialog` for questions, `AdwPreferencesDialog` for settings,
 `AdwAboutDialog` for About, `AdwShortcutsDialog` for shortcuts. Use `AdwDialog`
 only for custom content. Migration guide: libadwaita `doc/migrating-to-adaptive-dialogs.md`.
+
+A modal `AdwWindow`/`GtkWindow` with `modal: true` or a `transient-for` parent is a dialog in all but name: make it an `AdwDialog` (1.5+). A parentless top-level window (a splash or gate window shown before any main window exists) cannot be one and is fine. `lint-app.sh` reports the former from libadwaita 1.5 (a warning below that).

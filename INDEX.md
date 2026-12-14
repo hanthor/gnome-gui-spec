@@ -50,7 +50,7 @@
 ## Scripts
 | Script | What it checks |
 |--------|----------------|
-| [scripts/lint-app.sh](scripts/lint-app.sh) | Blueprint syntax, schemas, deprecated widgets + style classes, native-ness smells, hardcoded colors, ellipsis, icons |
+| [scripts/lint-app.sh](scripts/lint-app.sh) | Blueprint syntax, schemas (incl. empty ones), deprecated widgets + style classes, modal windows that should be `AdwDialog`, `ScrolledWindow` around `AdwPreferencesPage`, native-ness smells, hardcoded colors (also in CSS strings in code), ellipsis in UI strings, icons. Monorepo aware: `--exclude`, `--manifest`, `--flatpak-runtime`, `--adw-floor`; states the libadwaita floor it used (assumes the newest stable if none is declared). Regression test: [scripts/test-lint.sh](scripts/test-lint.sh) |
 | [scripts/check-icons.sh](scripts/check-icons.sh) | Every `-symbolic` icon name against the 586-icon Adwaita catalog, with suggestions |
 | [scripts/counts.sh](scripts/counts.sh) | Single source of truth for counts quoted in docs; `--check` fails CI on drift |
 | [scripts/validate.py](scripts/validate.py) | Skill frontmatter, internal links/anchors, path references |

@@ -17,6 +17,10 @@
 | Mix navigation patterns | Pick exactly ONE |
 | Preferences in main window | `AdwPreferencesDialog` |
 | `GtkWindow` | `AdwApplicationWindow` |
+| Modal `AdwWindow`/`GtkWindow` with a parent as a dialog | `AdwDialog` / `AdwAlertDialog` (1.5+); only a parentless gate window stays a window (lint: "Modal windows used as dialogs") |
+| `GtkScrolledWindow` around `AdwPreferencesPage` | The page scrolls itself: drop the wrapper; free-form content goes in `AdwClamp` + `Box`, not a group (lint: "Structure smells") |
+| A hidden duplicate button per page mirrored into the header | One visible action, exposed through a signal or property on the page (lint note, heuristic) |
+| An installed but empty `.gschema.xml` | Remove it, or add the keys it is for |
 | `GtkHeaderBar` | `AdwHeaderBar` |
 
 ## Build Checklist
