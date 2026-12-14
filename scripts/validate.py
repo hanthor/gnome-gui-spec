@@ -38,6 +38,7 @@ for p in skill_files:
     if n and not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', n): err(f'{p}: name "{n}" is not kebab-case')
     if n in names: err(f'{p}: duplicate name "{n}" (also {names[n]})')
     names[n] = p
+    if d and d[0] not in '"\'' and ': ' in d: err(f'{p}: unquoted description has ": " (YAML reads it as a nested mapping); quote the value')
     if d and len(d) < 60: err(f'{p}: description too short to route on ({len(d)} chars)')
     if d and not re.search(r'\buse (when|this|for|to)\b', d, re.I): err(f'{p}: description has no trigger ("Use when ...")')
     if len(d) > 1024: err(f'{p}: description over 1024 chars')
