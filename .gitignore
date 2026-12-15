@@ -6,3 +6,6 @@ nautilus/
 
 # Allow the extracted HIG markdown references
 !reference/hig/
+
+__pycache__/
+*.pyc
