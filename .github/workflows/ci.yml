@@ -30,5 +30,8 @@ jobs:
       - name: lint-app.sh / check-icons.sh against the bad and good fixtures
         run: scripts/test-lint.sh
 
+      - name: verify-citations.py unit tests
+        run: python3 -I -m unittest discover -s tests -p 'test_*.py'
+
       - name: package.json is valid
         run: python3 -c "import json; json.load(open('package.json'))"
